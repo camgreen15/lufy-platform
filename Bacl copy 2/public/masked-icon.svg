@@ -1,0 +1,16 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Maskable icon - safe area within 80% of the canvas -->
+  <rect width="512" height="512" fill="#6B46C3"/>
+  
+  <!-- Content within safe area (80% = 409.6px, centered) -->
+  <g transform="translate(51.2, 51.2)">
+    <!-- Inner background -->
+    <circle cx="204.8" cy="204.8" r="180" fill="#8B5CF6"/>
+    
+    <!-- Letter L -->
+    <path d="M140 120 L140 290 L220 290 L220 260 L170 260 L170 120 Z" fill="white"/>
+    
+    <!-- Letter U -->
+    <path d="M240 120 L240 220 Q240 260 270 260 Q300 260 300 220 L300 120 L270 120 L270 220 Q270 240 270 240 Q270 240 270 220 L270 120 Z" fill="white"/>
+  </g>
+</svg>

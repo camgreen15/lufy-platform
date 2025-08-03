@@ -1,0 +1,13 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="256" fill="#6B46C3"/>
+  
+  <!-- Inner circle -->
+  <circle cx="256" cy="256" r="200" fill="#8B5CF6"/>
+  
+  <!-- Letter L -->
+  <path d="M180 160 L180 352 L280 352 L280 320 L212 320 L212 160 Z" fill="white"/>
+  
+  <!-- Letter U -->
+  <path d="M300 160 L300 280 Q300 320 340 320 Q380 320 380 280 L380 160 L348 160 L348 280 Q348 300 340 300 Q332 300 332 280 L332 160 Z" fill="white"/>
+</svg>

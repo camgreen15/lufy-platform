@@ -1,0 +1,1753 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lufy - Build Your Music Empire, Your Way</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark': {
+                            700: '#1a1a2e',
+                            800: '#16213e',
+                            900: '#0f0f23'
+                        },
+                        'neon-blue': '#00d4ff',
+                        'neon-purple': '#8b5cf6',
+                        'neon-pink': '#ff006e'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- dat.GUI for WebGL controls -->
+    <script type="text/javascript" src="WebGL-Fluid-Simulation/dat.gui.min.js"></script>
+
+    <style>
+        body {
+            background: #000;
+            overflow-x: hidden;
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(2) {
+            animation-delay: -2s;
+        }
+
+        .floating-element:nth-child(3) {
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(1deg); }
+            66% { transform: translateY(-10px) rotate(-1deg); }
+        }
+
+        .tilt-animation {
+            animation: tilt 4s ease-in-out infinite;
+        }
+
+        @keyframes tilt {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(1deg); }
+            75% { transform: rotate(-1deg); }
+        }
+
+        .flip-card {
+            perspective: 1000px;
+            height: 300px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Ensure interactive elements work with WebGL background */
+        .interactive {
+            position: relative;
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        /* WebGL Canvas styling */
+        #fluid-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+
+        /* Content should be above canvas but allow interaction */
+        .content-layer {
+            position: relative;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .content-layer * {
+            pointer-events: none;
+        }
+
+        .content-layer .interactive {
+            pointer-events: auto;
+        }
+
+        .content-layer .interactive * {
+            pointer-events: auto;
+        }
+
+        /* Static Card Styles - No Animations */
+        .feature-card {
+            /* Remove all animations and transitions */
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen">
+    <!-- WebGL Fluid Simulation Canvas -->
+    <canvas id="fluid-canvas"></canvas>
+
+    <!-- Main Content -->
+    <div class="content-layer">
+        <!-- Hero Section -->
+        <section id="hero" class="min-h-screen flex items-center justify-center relative overflow-hidden" style="pointer-events: none;">
+            <!-- Floating Background Elements -->
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="floating-element absolute top-20 left-10 w-32 h-32 bg-neon-blue opacity-10 blur-xl rounded-full"></div>
+                <div class="floating-element absolute top-40 right-20 w-24 h-24 bg-neon-purple opacity-15 blur-xl rounded-full"></div>
+                <div class="floating-element absolute bottom-32 left-1/4 w-40 h-40 bg-neon-pink opacity-10 blur-xl rounded-full"></div>
+                <div class="floating-element absolute bottom-20 right-1/3 w-28 h-28 bg-neon-blue opacity-20 blur-xl rounded-full"></div>
+            </div>
+
+            <div class="container mx-auto px-6 text-center relative z-10">
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 font-poppins">
+                    Build Your
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-neon-blue via-neon-purple to-neon-pink">
+                        Music Empire
+                    </span>
+                    <br>Your Way
+                </h1>
+
+                <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto leading-relaxed">
+                    The all-in-one platform for music creators to build their brand, sell their music, and connect directly with fans
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                    <button class="interactive bg-gradient-to-r from-neon-blue to-neon-purple text-white font-medium py-4 px-8 rounded-full text-lg transition-all duration-300 hover:shadow-lg hover:shadow-neon-purple/20 hover:scale-105" style="pointer-events: auto;">
+                        Start Your Free Site
+                    </button>
+                    <button class="interactive bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-lg text-white font-medium py-4 px-8 rounded-full text-lg transition-all duration-300" style="pointer-events: auto;">
+                        Watch Demo
+                    </button>
+                </div>
+
+                <div class="text-sm text-gray-400">
+                    <i class="fa-solid fa-check text-neon-blue mr-2"></i>No credit card required
+                    <span class="mx-4">•</span>
+                    <i class="fa-solid fa-check text-neon-blue mr-2"></i>Setup in minutes
+                    <span class="mx-4">•</span>
+                    <i class="fa-solid fa-check text-neon-blue mr-2"></i>Cancel anytime
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Proof Section -->
+        <section id="social-proof" class="py-20 relative" style="pointer-events: none;">
+            <!-- Floating Background Elements -->
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="floating-element absolute top-10 right-10 w-20 h-20 bg-neon-purple opacity-10 blur-xl rounded-full"></div>
+                <div class="floating-element absolute bottom-20 left-20 w-32 h-32 bg-neon-pink opacity-10 blur-xl rounded-full"></div>
+            </div>
+
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6 font-poppins">
+                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-neon-purple to-neon-pink">Join The Movement</span>
+                    </h2>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                        Thousands of artists, producers, and DJs are already building their music empires with Lufy
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <!-- Feature Card 1 -->
+                    <div id="social-card-1" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 text-center transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-neon-blue/10">
+                        <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-r from-neon-blue to-neon-purple flex items-center justify-center">
+                            <i class="fa-solid fa-rocket text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 font-poppins">Launch in Minutes</h3>
+                        <p class="text-gray-300 leading-relaxed">
+                            Get your professional music site up and running faster than you can finish your morning coffee
+                        </p>
+                    </div>
+
+                    <!-- Feature Card 2 -->
+                    <div id="social-card-2" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 text-center transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-neon-purple/10">
+                        <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-r from-neon-purple to-neon-pink flex items-center justify-center">
+                            <i class="fa-solid fa-chart-line text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 font-poppins">Grow Your Revenue</h3>
+                        <p class="text-gray-300 leading-relaxed">
+                            Sell music, beats, merch, and tickets directly to fans without losing money to middlemen
+                        </p>
+                    </div>
+
+                    <!-- Feature Card 3 -->
+                    <div id="social-card-3" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 text-center transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-neon-pink/10">
+                        <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-gradient-to-r from-neon-pink to-neon-blue flex items-center justify-center">
+                            <i class="fa-solid fa-users text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 font-poppins">Connect With Fans</h3>
+                        <p class="text-gray-300 leading-relaxed">
+                            Build lasting relationships with your audience through direct engagement and exclusive content
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Showcase Section -->
+        <section id="features-showcase" class="py-20 relative" style="pointer-events: none;">
+            <!-- Floating Background Elements -->
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="floating-element absolute top-20 left-1/4 w-24 h-24 bg-neon-blue opacity-10 blur-xl rounded-full"></div>
+                <div class="floating-element absolute bottom-32 right-1/4 w-36 h-36 bg-neon-purple opacity-10 blur-xl rounded-full"></div>
+                <div class="floating-element absolute top-1/2 left-10 w-20 h-20 bg-neon-pink opacity-15 blur-xl rounded-full"></div>
+            </div>
+
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold font-poppins mb-6 bg-clip-text text-transparent bg-gradient-to-r from-neon-blue via-neon-purple to-neon-pink">
+                        Everything You Need in One Platform
+                    </h2>
+                    <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto">
+                        Lufy empowers artists and producers with all the tools needed to run a successful music business online
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+                    <!-- Feature 1: Your Digital Empire -->
+                    <div class="relative h-[380px] interactive" style="pointer-events: auto;">
+                        <div class="feature-card backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 h-full">
+                            <!-- Background element -->
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-neon-blue opacity-10 blur-xl rounded-full -mr-10 -mt-10"></div>
+
+                            <div class="relative z-10 h-full flex flex-col">
+                                <div class="flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-neon-blue/20 to-neon-blue/10 mb-6">
+                                    <i class="fa-solid fa-globe text-neon-blue text-3xl"></i>
+                                </div>
+
+                                <h3 class="text-2xl font-bold mb-4 font-poppins">Your Digital Empire</h3>
+
+                                <p class="text-gray-300 mb-6 leading-relaxed flex-grow">
+                                    Launch your professional music website in minutes. Get a custom domain, stunning themes, and everything you need to establish your online presence like a true industry professional.
+                                </p>
+
+                                <div class="mt-auto">
+                                    <h4 class="text-lg font-bold mb-4 font-poppins text-neon-blue">🚀 Launch Features</h4>
+                                    <ul class="space-y-2 text-sm text-gray-300">
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-star text-neon-blue mt-1 mr-2 text-xs"></i>
+                                            <span>Premium yourname.lufy.com domain</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-mobile-alt text-neon-blue mt-1 mr-2 text-xs"></i>
+                                            <span>Mobile-optimized responsive design</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-palette text-neon-blue mt-1 mr-2 text-xs"></i>
+                                            <span>Professional theme library</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2: Studio-Quality Streaming -->
+                    <div class="relative h-[380px] interactive" style="pointer-events: auto;">
+                        <div class="feature-card backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 h-full">
+                            <!-- Background element -->
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-neon-purple opacity-10 blur-xl rounded-full -mr-10 -mt-10"></div>
+
+                            <div class="relative z-10 h-full flex flex-col">
+                                <div class="flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-neon-purple/20 to-neon-purple/10 mb-6">
+                                    <i class="fa-solid fa-waveform-lines text-neon-purple text-3xl"></i>
+                                </div>
+
+                                <h3 class="text-2xl font-bold mb-4 font-poppins">Studio-Quality Streaming</h3>
+
+                                <p class="text-gray-300 mb-6 leading-relaxed flex-grow">
+                                    Showcase your music with crystal-clear audio streaming, beautiful waveform visualizations, and professional players that make your tracks shine like they deserve.
+                                </p>
+
+                                <div class="mt-auto">
+                                    <h4 class="text-lg font-bold mb-4 font-poppins text-neon-purple">🎵 Audio Features</h4>
+                                    <ul class="space-y-2 text-sm text-gray-300">
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-headphones text-neon-purple mt-1 mr-2 text-xs"></i>
+                                            <span>Lossless 320kbps streaming quality</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-chart-line text-neon-purple mt-1 mr-2 text-xs"></i>
+                                            <span>Interactive waveform visualization</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-list-music text-neon-purple mt-1 mr-2 text-xs"></i>
+                                            <span>Smart playlist & album management</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Feature 3: Revenue Machine -->
+                    <div class="relative h-[380px] interactive" style="pointer-events: auto;">
+                        <div class="feature-card backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 h-full">
+                            <!-- Background element -->
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-neon-pink opacity-10 blur-xl rounded-full -mr-10 -mt-10"></div>
+
+                            <div class="relative z-10 h-full flex flex-col">
+                                <div class="flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-neon-pink/20 to-neon-pink/10 mb-6">
+                                    <i class="fa-solid fa-store text-neon-pink text-3xl"></i>
+                                </div>
+
+                                <h3 class="text-2xl font-bold mb-4 font-poppins">Revenue Machine</h3>
+
+                                <p class="text-gray-300 mb-6 leading-relaxed flex-grow">
+                                    Turn your passion into profit. Sell beats, tracks, merchandise, and exclusive content directly to fans with secure payments and instant delivery.
+                                </p>
+
+                                <div class="mt-auto">
+                                    <h4 class="text-lg font-bold mb-4 font-poppins text-neon-pink">💰 Sales Features</h4>
+                                    <ul class="space-y-2 text-sm text-gray-300">
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-credit-card text-neon-pink mt-1 mr-2 text-xs"></i>
+                                            <span>Stripe & PayPal integration</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-download text-neon-pink mt-1 mr-2 text-xs"></i>
+                                            <span>Instant digital delivery system</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-file-contract text-neon-pink mt-1 mr-2 text-xs"></i>
+                                            <span>Flexible licensing & usage rights</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4: Show Promoter -->
+                    <div class="relative h-[380px] interactive" style="pointer-events: auto;">
+                        <div class="feature-card backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 h-full">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-neon-blue opacity-10 blur-xl rounded-full -mr-10 -mt-10"></div>
+                            <div class="relative z-10 h-full flex flex-col">
+                                <div class="flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-neon-blue/20 to-neon-blue/10 mb-6">
+                                    <i class="fa-solid fa-calendar-star text-neon-blue text-3xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold mb-4 font-poppins">Show Promoter</h3>
+                                <p class="text-gray-300 mb-6 leading-relaxed flex-grow">
+                                    From intimate acoustic sets to massive festival stages - create, promote, and sell tickets to any event. Virtual or live, we've got you covered.
+                                </p>
+                                <div class="mt-auto">
+                                    <h4 class="text-lg font-bold mb-4 font-poppins text-neon-blue">🎪 Event Features</h4>
+                                    <ul class="space-y-2 text-sm text-gray-300">
+                                        <li class="flex items-start"><i class="fa-solid fa-ticket-alt text-neon-blue mt-1 mr-2 text-xs"></i><span>Built-in ticketing & RSVP system</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-calendar-check text-neon-blue mt-1 mr-2 text-xs"></i><span>Smart event calendar & scheduling</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-video text-neon-blue mt-1 mr-2 text-xs"></i><span>Live streaming & virtual events</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 5: Community Builder -->
+                    <div class="relative h-[380px] interactive" style="pointer-events: auto;">
+                        <div class="feature-card backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 h-full">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-neon-purple opacity-10 blur-xl rounded-full -mr-10 -mt-10"></div>
+                            <div class="relative z-10 h-full flex flex-col">
+                                <div class="flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-neon-purple/20 to-neon-purple/10 mb-6">
+                                    <i class="fa-solid fa-users-line text-neon-purple text-3xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold mb-4 font-poppins">Community Builder</h3>
+                                <p class="text-gray-300 mb-6 leading-relaxed flex-grow">
+                                    Transform casual listeners into devoted fans. Create exclusive experiences, direct connections, and a thriving community around your music.
+                                </p>
+                                <div class="mt-auto">
+                                    <h4 class="text-lg font-bold mb-4 font-poppins text-neon-purple">💜 Community Features</h4>
+                                    <ul class="space-y-2 text-sm text-gray-300">
+                                        <li class="flex items-start"><i class="fa-solid fa-comments text-neon-purple mt-1 mr-2 text-xs"></i><span>Interactive fan commenting system</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-crown text-neon-purple mt-1 mr-2 text-xs"></i><span>VIP & exclusive content areas</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-envelope text-neon-purple mt-1 mr-2 text-xs"></i><span>Direct fan messaging & support</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature 6: Data Intelligence -->
+                    <div class="relative h-[380px] interactive" style="pointer-events: auto;">
+                        <div class="feature-card backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 h-full">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-neon-pink opacity-10 blur-xl rounded-full -mr-10 -mt-10"></div>
+                            <div class="relative z-10 h-full flex flex-col">
+                                <div class="flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-neon-pink/20 to-neon-pink/10 mb-6">
+                                    <i class="fa-solid fa-chart-mixed text-neon-pink text-3xl"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold mb-4 font-poppins">Data Intelligence</h3>
+                                <p class="text-gray-300 mb-6 leading-relaxed flex-grow">
+                                    Know your audience like never before. Track every play, sale, and interaction with powerful analytics that turn data into actionable growth strategies.
+                                </p>
+                                <div class="mt-auto">
+                                    <h4 class="text-lg font-bold mb-4 font-poppins text-neon-pink">📊 Intelligence Features</h4>
+                                    <ul class="space-y-2 text-sm text-gray-300">
+                                        <li class="flex items-start"><i class="fa-solid fa-play-circle text-neon-pink mt-1 mr-2 text-xs"></i><span>Real-time streaming & engagement metrics</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-dollar-sign text-neon-pink mt-1 mr-2 text-xs"></i><span>Revenue tracking & profit analysis</span></li>
+                                        <li class="flex items-start"><i class="fa-solid fa-users text-neon-pink mt-1 mr-2 text-xs"></i><span>Detailed audience demographics</span></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Demo Preview Section -->
+                <div class="mt-20 relative backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-8 md:p-12 overflow-hidden">
+                    <div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-neon-blue/20 via-neon-purple/20 to-neon-pink/20 opacity-30 blur-3xl rounded-full -mr-20 -mt-20"></div>
+
+                    <div class="relative z-10 flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
+                            <h3 class="text-2xl md:text-3xl font-bold font-poppins mb-6">
+                                See Lufy in Action
+                            </h3>
+                            <p class="text-gray-300 mb-6">
+                                Experience how all these features work together to create a seamless platform for your music business. Our intuitive interface makes it easy to manage everything from one dashboard.
+                            </p>
+                            <button class="interactive bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-lg text-white font-medium py-3 px-8 rounded-full transition-all duration-300 flex items-center" style="pointer-events: auto;">
+                                <i class="fa-solid fa-play mr-2"></i>
+                                <span>Watch Demo</span>
+                            </button>
+                        </div>
+
+                        <div class="md:w-1/2 relative">
+                            <div class="relative w-full h-[300px] rounded-xl overflow-hidden border border-white/20 shadow-xl tilt-animation">
+                                <img class="absolute inset-0 w-full h-full object-cover" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/3d305de70f-416b5fbcb257fbd0add9.png" alt="music platform dashboard with glass morphism UI showing streaming analytics, in dark mode with neon blue and purple accents">
+                                <div class="absolute inset-0 bg-gradient-to-t from-dark-900/80 to-transparent"></div>
+                                <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                                    <div>
+                                        <h4 class="text-white font-medium">Lufy Dashboard</h4>
+                                        <p class="text-sm text-gray-300">Manage all your content in one place</p>
+                                    </div>
+                                    <button class="interactive bg-white/20 hover:bg-white/30 p-2 rounded-full" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-expand text-white"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Value Proposition Section -->
+        <section id="value-proposition" class="py-20 relative" style="pointer-events: none;">
+            <!-- Floating Background Elements -->
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="floating-element absolute top-16 left-16 w-28 h-28 bg-neon-blue opacity-10 blur-xl rounded-full"></div>
+                <div class="floating-element absolute top-32 right-20 w-24 h-24 bg-neon-purple opacity-15 blur-xl rounded-full"></div>
+                <div class="floating-element absolute bottom-20 left-1/3 w-32 h-32 bg-neon-pink opacity-10 blur-xl rounded-full"></div>
+                <div class="floating-element absolute bottom-32 right-1/4 w-20 h-20 bg-neon-blue opacity-20 blur-xl rounded-full"></div>
+            </div>
+
+            <div class="container mx-auto px-6">
+                <!-- Section Header -->
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6 font-poppins">
+                        Build Your Music Empire,
+                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-neon-blue via-neon-purple to-neon-pink">Your Way</span>
+                    </h2>
+                    <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                        Whether you're an artist, producer, or DJ, Lufy gives you the tools to create, promote, and monetize your music on your own terms
+                    </p>
+                </div>
+
+                <!-- Creator Type Cards -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-20">
+                    <!-- Artist Card -->
+                    <div id="artist-card" class="interactive group relative h-[520px] backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-neon-blue/10" style="pointer-events: auto;">
+                        <!-- Card Background -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-dark-700/50 to-dark-900/90 z-0"></div>
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-neon-blue opacity-10 blur-xl rounded-full -mr-10 -mt-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+
+                        <!-- Preview Image -->
+                        <div class="relative h-44 overflow-hidden">
+                            <img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/103ccb9fa7-366a38506e149828cfc3.png" alt="music artist website interface with neon blue accents showing profile page with album art and music player, dark futuristic UI">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent"></div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="relative z-10 p-5">
+                            <div class="flex items-center mb-4">
+                                <div class="w-9 h-9 rounded-full bg-neon-blue/20 flex items-center justify-center">
+                                    <i class="fa-solid fa-music text-neon-blue text-sm"></i>
+                                </div>
+                                <h3 class="text-lg font-bold ml-3 font-poppins">For Artists</h3>
+                            </div>
+
+                            <ul class="space-y-2.5 mb-5">
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-blue mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Showcase your music with custom mini-site</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-blue mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Sell merch, tickets & exclusive content</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-blue mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Build direct relationships with fans</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-blue mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Manage events & tour dates</span>
+                                </li>
+                            </ul>
+
+                            <button class="interactive w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg flex items-center justify-center group-hover:border-neon-blue/40 transition-all duration-300 text-sm font-medium" style="pointer-events: auto;">
+                                <span>See Artist Demo</span>
+                                <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Producer Card -->
+                    <div id="producer-card" class="interactive group relative h-[520px] backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-neon-purple/10" style="pointer-events: auto;">
+                        <!-- Card Background -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-dark-700/50 to-dark-900/90 z-0"></div>
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-neon-purple opacity-10 blur-xl rounded-full -mr-10 -mt-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+
+                        <!-- Preview Image -->
+                        <div class="relative h-44 overflow-hidden">
+                            <img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/c36e41ccae-d5f44cf1fa606a620439.png" alt="music producer beat selling website interface with purple neon accents showing beat marketplace with waveforms, dark futuristic UI">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent"></div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="relative z-10 p-5">
+                            <div class="flex items-center mb-4">
+                                <div class="w-9 h-9 rounded-full bg-neon-purple/20 flex items-center justify-center">
+                                    <i class="fa-solid fa-sliders text-neon-purple text-sm"></i>
+                                </div>
+                                <h3 class="text-lg font-bold ml-3 font-poppins">For Producers</h3>
+                            </div>
+
+                            <ul class="space-y-2.5 mb-5">
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-purple mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Sell beats with customizable licensing</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-purple mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Showcase your production portfolio</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-purple mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Manage client relationships & royalties</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-purple mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Track sales & analytics in real-time</span>
+                                </li>
+                            </ul>
+
+                            <button class="interactive w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg flex items-center justify-center group-hover:border-neon-purple/40 transition-all duration-300 text-sm font-medium" style="pointer-events: auto;">
+                                <span>See Producer Demo</span>
+                                <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- DJ Card -->
+                    <div id="dj-card" class="interactive group relative h-[520px] backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-neon-pink/10" style="pointer-events: auto;">
+                        <!-- Card Background -->
+                        <div class="absolute inset-0 bg-gradient-to-b from-dark-700/50 to-dark-900/90 z-0"></div>
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-neon-pink opacity-10 blur-xl rounded-full -mr-10 -mt-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+
+                        <!-- Preview Image -->
+                        <div class="relative h-44 overflow-hidden">
+                            <img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500" src="https://storage.googleapis.com/uxpilot-auth.appspot.com/536f3b3605-dbde5ed9a2a9e4772659.png" alt="DJ event management website interface with pink neon accents showing calendar and booking system, dark futuristic UI">
+                            <div class="absolute inset-0 bg-gradient-to-t from-dark-900 to-transparent"></div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="relative z-10 p-5">
+                            <div class="flex items-center mb-4">
+                                <div class="w-9 h-9 rounded-full bg-neon-pink/20 flex items-center justify-center">
+                                    <i class="fa-solid fa-headphones text-neon-pink text-sm"></i>
+                                </div>
+                                <h3 class="text-lg font-bold ml-3 font-poppins">For DJs</h3>
+                            </div>
+
+                            <ul class="space-y-2.5 mb-5">
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-pink mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Promote your events & residencies</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-pink mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Share mixes & playlists with fans</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-pink mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Manage bookings & schedule gigs</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-check text-neon-pink mt-0.5 mr-2.5 text-sm"></i>
+                                    <span class="text-gray-300 text-sm leading-relaxed">Sell tickets & exclusive content</span>
+                                </li>
+                            </ul>
+
+                            <button class="interactive w-full py-2.5 px-4 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg flex items-center justify-center group-hover:border-neon-pink/40 transition-all duration-300 text-sm font-medium" style="pointer-events: auto;">
+                                <span>See DJ Demo</span>
+                                <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature Highlights Grid -->
+                <div class="mb-20">
+                    <h3 class="text-2xl md:text-3xl font-bold font-poppins text-center mb-12">
+                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-neon-blue to-neon-purple">Platform Highlights</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Feature 1: Branded Site -->
+                        <div id="feature-site-highlight" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 group overflow-hidden">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-globe text-neon-blue text-xl"></i>
+                            </div>
+
+                            <h4 class="text-lg font-bold mb-3 font-poppins">Your Branded Mini-Site</h4>
+                            <p class="text-gray-300 mb-4">Professional website that showcases your unique brand and music in minutes, not months.</p>
+
+                            <div class="pt-4 border-t border-white/10">
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Setup time</span>
+                                    <span class="text-neon-blue">Under 5 minutes</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature 2: Music Showcase -->
+                        <div id="feature-music-highlight" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 group overflow-hidden">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-music text-neon-purple text-xl"></i>
+                            </div>
+
+                            <h4 class="text-lg font-bold mb-3 font-poppins">Music & Beat Showcase</h4>
+                            <p class="text-gray-300 mb-4">Beautiful audio players with waveform visualization and streaming protection for your tracks.</p>
+
+                            <div class="pt-4 border-t border-white/10">
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Supported formats</span>
+                                    <span class="text-neon-purple">MP3, WAV, FLAC, AIFF</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature 3: E-Commerce -->
+                        <div id="feature-commerce-highlight" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 group overflow-hidden">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-shopping-cart text-neon-pink text-xl"></i>
+                            </div>
+
+                            <h4 class="text-lg font-bold mb-3 font-poppins">Integrated E-Commerce</h4>
+                            <p class="text-gray-300 mb-4">Sell music, beats, merch, and tickets with secure payment processing and instant delivery.</p>
+
+                            <div class="pt-4 border-t border-white/10">
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Payment methods</span>
+                                    <span class="text-neon-pink">Credit/Debit, PayPal, Apple Pay</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature 4: Fan Engagement -->
+                        <div id="feature-engagement-highlight" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 group overflow-hidden">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-heart text-neon-blue text-xl"></i>
+                            </div>
+
+                            <h4 class="text-lg font-bold mb-3 font-poppins">Fan Engagement Tools</h4>
+                            <p class="text-gray-300 mb-4">Build lasting relationships with comments, likes, exclusive content, and direct fan support.</p>
+
+                            <div class="pt-4 border-t border-white/10">
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Engagement features</span>
+                                    <span class="text-neon-blue">Comments, Likes, Direct Support</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature 5: Event Management -->
+                        <div id="feature-events-highlight" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 group overflow-hidden">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-calendar text-neon-purple text-xl"></i>
+                            </div>
+
+                            <h4 class="text-lg font-bold mb-3 font-poppins">Event Management</h4>
+                            <p class="text-gray-300 mb-4">Create, promote and manage your shows, livestreams, and release parties with integrated ticketing and RSVPs.</p>
+
+                            <div class="pt-4 border-t border-white/10">
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Event types</span>
+                                    <span class="text-neon-purple">Live Shows, Livestreams, Releases</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature 6: Analytics -->
+                        <div id="feature-analytics-highlight" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20 group overflow-hidden">
+                            <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-chart-line text-neon-pink text-xl"></i>
+                            </div>
+
+                            <h4 class="text-lg font-bold mb-3 font-poppins">Real-Time Analytics</h4>
+                            <p class="text-gray-300 mb-4">Track plays, sales, fan engagement, and revenue with detailed analytics dashboards to grow your business.</p>
+
+                            <div class="pt-4 border-t border-white/10">
+                                <div class="flex justify-between text-sm text-gray-400">
+                                    <span>Data insights</span>
+                                    <span class="text-neon-pink">Plays, Sales, Geographic, Referrals</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success Stories -->
+            <div id="success-stories" class="mb-20">
+                <h3 class="text-2xl md:text-3xl font-bold font-poppins text-center mb-12">
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-neon-purple to-neon-pink">Success Stories</span> From Creators Like You
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Story 1 -->
+                    <div id="story-1" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20">
+                        <div class="flex items-center mb-6">
+                            <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-2.jpg" alt="Creator" class="w-14 h-14 rounded-full border-2 border-neon-blue">
+                            <div class="ml-4">
+                                <h4 class="font-bold font-poppins">Marcus J.</h4>
+                                <p class="text-sm text-gray-400">Electronic Producer</p>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-300 mb-4">"After switching to Lufy, I increased my beat sales by 210% in just 3 months. The platform's professional look gave me instant credibility with clients."</p>
+
+                        <div class="flex items-center text-neon-blue">
+                            <i class="fa-solid fa-arrow-trend-up mr-2"></i>
+                            <span class="font-medium">210% increase in sales</span>
+                        </div>
+                    </div>
+
+                    <!-- Story 2 -->
+                    <div id="story-2" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20">
+                        <div class="flex items-center mb-6">
+                            <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-5.jpg" alt="Creator" class="w-14 h-14 rounded-full border-2 border-neon-purple">
+                            <div class="ml-4">
+                                <h4 class="font-bold font-poppins">Alicia R.</h4>
+                                <p class="text-sm text-gray-400">Singer-Songwriter</p>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-300 mb-4">"I was juggling 8 different platforms before Lufy. Now everything's in one place and I've grown my mailing list from 500 to 5,000 fans."</p>
+
+                        <div class="flex items-center text-neon-purple">
+                            <i class="fa-solid fa-users mr-2"></i>
+                            <span class="font-medium">10x growth in fan connection</span>
+                        </div>
+                    </div>
+
+                    <!-- Story 3 -->
+                    <div id="story-3" class="backdrop-blur-lg bg-white/5 border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-white/10 hover:border-white/20">
+                        <div class="flex items-center mb-6">
+                            <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-3.jpg" alt="Creator" class="w-14 h-14 rounded-full border-2 border-neon-pink">
+                            <div class="ml-4">
+                                <h4 class="font-bold font-poppins">Devon T.</h4>
+                                <p class="text-sm text-gray-400">DJ & Event Producer</p>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-300 mb-4">"The event management tools helped me sell out my last 3 shows. The direct-to-fan relationship has completely changed my business model."</p>
+
+                        <div class="flex items-center text-neon-pink">
+                            <i class="fa-solid fa-ticket mr-2"></i>
+                            <span class="font-medium">3 consecutive sold-out shows</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final CTA -->
+            <div id="value-cta" class="text-center relative" style="pointer-events: none;">
+                <div class="absolute inset-0 bg-gradient-to-r from-neon-blue/10 via-neon-purple/10 to-neon-pink/10 blur-3xl opacity-30 rounded-full"></div>
+                <div class="relative z-10 max-w-3xl mx-auto">
+                    <h3 class="text-2xl md:text-3xl font-bold mb-6 font-poppins">
+                        Ready to Build Your Music Empire?
+                    </h3>
+                    <p class="text-gray-300 mb-8">
+                        Join thousands of forward-thinking music creators who are building their digital presence and growing their revenue with Lufy.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button class="interactive bg-gradient-to-r from-neon-blue to-neon-purple text-white font-medium py-3 px-8 rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-neon-purple/20" style="pointer-events: auto;">
+                            Start Your Free Site
+                        </button>
+                        <button class="interactive bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-lg text-white font-medium py-3 px-8 rounded-full transition-all duration-300" style="pointer-events: auto;">
+                            See How It Works
+                        </button>
+                    </div>
+                    <p class="mt-6 text-sm text-gray-400">No credit card required • Setup in minutes • Cancel anytime</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    </div>
+
+    <!-- Load WebGL Fluid Simulation with fixes -->
+    <script>
+        // Fix for Google Analytics reference
+        window.ga = window.ga || function() { console.log('GA call:', arguments); };
+
+        console.log('🌊 Loading WebGL Fluid Simulation...');
+
+        // Make sure our canvas is properly set up
+        const fluidCanvas = document.getElementById('fluid-canvas');
+        if (fluidCanvas) {
+            console.log('✅ Canvas found:', fluidCanvas);
+            fluidCanvas.style.display = 'block';
+            fluidCanvas.style.position = 'fixed';
+            fluidCanvas.style.top = '0';
+            fluidCanvas.style.left = '0';
+            fluidCanvas.style.width = '100%';
+            fluidCanvas.style.height = '100%';
+            fluidCanvas.style.zIndex = '1';
+            fluidCanvas.style.pointerEvents = 'auto';
+            console.log('🎯 Canvas z-index set to 1 and pointer-events enabled');
+        } else {
+            console.error('❌ Canvas not found!');
+        }
+    </script>
+
+    <!-- Hide dat.GUI controls (now managed by SuperAdmin) -->
+    <style>
+        /* Hide dat.GUI controls completely */
+        .dg.ac {
+            display: none !important;
+        }
+        .dg {
+            display: none !important;
+        }
+    </style>
+
+    <script>
+        // Force hide dat.GUI controls after page loads
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const guiElements = document.querySelectorAll('.dg');
+                guiElements.forEach(el => {
+                    el.style.display = 'none';
+                    el.style.visibility = 'hidden';
+                });
+                console.log('🚫 dat.GUI controls hidden - managed by SuperAdmin');
+            }, 1000);
+        });
+    </script>
+
+    <script src="WebGL-Fluid-Simulation/script.js"></script>
+    <script>
+        // Force canvas to be interactive after WebGL script loads
+        setTimeout(() => {
+            const canvas = document.getElementById('fluid-canvas');
+            if (canvas) {
+                canvas.style.zIndex = '1';
+                canvas.style.pointerEvents = 'auto';
+                console.log('🔧 Canvas interaction forced after WebGL load');
+
+                // Ensure continuous dragging by forwarding events from all elements to canvas
+                let isDragging = false;
+                let forwardingEvent = false; // Prevent infinite loops
+
+                document.addEventListener('mousedown', (e) => {
+                    if (!forwardingEvent) {
+                        isDragging = true;
+                    }
+                });
+
+                document.addEventListener('mouseup', (e) => {
+                    if (!forwardingEvent) {
+                        isDragging = false;
+                    }
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (isDragging && !forwardingEvent && e.target !== canvas) {
+                        // Only forward if not already forwarding and not from canvas
+                        forwardingEvent = true;
+                        const canvasEvent = new MouseEvent('mousemove', {
+                            clientX: e.clientX,
+                            clientY: e.clientY,
+                            bubbles: false, // Don't bubble to prevent loops
+                            cancelable: true
+                        });
+                        canvas.dispatchEvent(canvasEvent);
+                        forwardingEvent = false;
+                    }
+                });
+
+                console.log('🎯 Continuous drag interaction enabled');
+            }
+        }, 100);
+    </script>
+
+    <!-- Enhanced Fluid Animation Script with Controls -->
+    <script>
+        // Fluid Animation Controller
+        class FluidController {
+            constructor() {
+                this.settings = {
+                    // Animation Styles
+                    style: 'smooth', // smooth, energetic, minimal, organic
+
+                    // Scroll Behaviors
+                    scrollStyle: 'gentle', // gentle, responsive, dynamic, off
+
+                    // Base settings
+                    baseForce: 3000,
+                    baseCurl: 20,
+                    baseColorSpeed: 8,
+                    baseDensity: 0.99,
+                    baseVelocity: 0.25
+                };
+
+                this.scrollVelocity = 0;
+                this.lastScrollY = 0;
+                this.scrollTimeout = null;
+
+                this.init();
+            }
+
+            init() {
+                // Load settings from localStorage (set by SuperAdmin)
+                this.loadGlobalSettings();
+
+                setTimeout(() => {
+                    this.setupFluidSettings();
+                    this.setupScrollInteraction();
+                    console.log('🎨 Fluid Controller initialized (controls managed by SuperAdmin)');
+                }, 1000);
+
+                // Listen for settings changes from SuperAdmin
+                this.setupGlobalSettingsListener();
+            }
+
+            loadGlobalSettings() {
+                const saved = localStorage.getItem('lufyFluidSettings');
+                if (saved) {
+                    const globalSettings = JSON.parse(saved);
+                    // Merge global settings with local settings
+                    this.settings = { ...this.settings, ...globalSettings };
+                    console.log('🌐 Global fluid settings loaded from SuperAdmin');
+                }
+            }
+
+            setupGlobalSettingsListener() {
+                // Listen for settings changes from SuperAdmin
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'lufyFluidSettings') {
+                        this.loadGlobalSettings();
+                        this.setupFluidSettings();
+                        console.log('🔄 Fluid settings updated from SuperAdmin');
+                    }
+                });
+            }
+
+            setupFluidSettings() {
+                if (typeof config === 'undefined') return;
+
+                this.applyAnimationStyle(this.settings.style);
+                console.log('🌊 Fluid settings applied');
+            }
+
+            applyAnimationStyle(style) {
+                if (typeof config === 'undefined') return;
+
+                const styles = {
+                    smooth: {
+                        force: 1500,
+                        curl: 10,
+                        colorSpeed: 5,
+                        density: 0.998,
+                        velocity: 0.4
+                    },
+                    energetic: {
+                        force: 8000,
+                        curl: 50,
+                        colorSpeed: 20,
+                        density: 0.97,
+                        velocity: 0.1
+                    },
+                    minimal: {
+                        force: 500,
+                        curl: 5,
+                        colorSpeed: 2,
+                        density: 0.999,
+                        velocity: 0.5
+                    },
+                    organic: {
+                        force: 4000,
+                        curl: 30,
+                        colorSpeed: 12,
+                        density: 0.99,
+                        velocity: 0.2
+                    },
+                    explosive: {
+                        force: 15000,
+                        curl: 80,
+                        colorSpeed: 30,
+                        density: 0.95,
+                        velocity: 0.05
+                    },
+                    dreamy: {
+                        force: 2000,
+                        curl: 20,
+                        colorSpeed: 8,
+                        density: 0.996,
+                        velocity: 0.35
+                    },
+                    chaotic: {
+                        force: 12000,
+                        curl: 100,
+                        colorSpeed: 40,
+                        density: 0.92,
+                        velocity: 0.02
+                    }
+                };
+
+                const settings = styles[style] || styles.smooth;
+
+                config.SPLAT_FORCE = settings.force;
+                config.CURL = settings.curl;
+                config.COLOR_UPDATE_SPEED = settings.colorSpeed;
+                config.DENSITY_DISSIPATION = settings.density;
+                config.VELOCITY_DISSIPATION = settings.velocity;
+
+                this.settings.style = style;
+                console.log(`🎨 Applied ${style} animation style`);
+            }
+
+            setupScrollInteraction() {
+                let ticking = false;
+
+                const handleScroll = () => {
+                    if (!ticking) {
+                        requestAnimationFrame(() => {
+                            this.onScroll();
+                            ticking = false;
+                        });
+                        ticking = true;
+                    }
+                };
+
+                window.addEventListener('scroll', handleScroll, { passive: true });
+            }
+
+            onScroll() {
+                if (this.settings.scrollStyle === 'off') return;
+
+                const currentScrollY = window.pageYOffset;
+                const deltaY = currentScrollY - this.lastScrollY;
+                this.scrollVelocity = Math.abs(deltaY);
+                this.lastScrollY = currentScrollY;
+
+                // Clear existing timeout
+                if (this.scrollTimeout) {
+                    clearTimeout(this.scrollTimeout);
+                }
+
+                // Apply scroll-based effects
+                this.applyScrollEffect(deltaY);
+
+                // Reset scroll velocity after delay
+                this.scrollTimeout = setTimeout(() => {
+                    this.scrollVelocity = 0;
+                }, 150);
+            }
+
+            applyScrollEffect(deltaY) {
+                // Use multipleSplats instead of splat for scroll effects
+                if (typeof multipleSplats !== 'function') return;
+
+                const scrollStyles = {
+                    gentle: {
+                        threshold: 15,
+                        frequency: 0.1,
+                        intensity: 1
+                    },
+                    responsive: {
+                        threshold: 8,
+                        frequency: 0.3,
+                        intensity: 2
+                    },
+                    dynamic: {
+                        threshold: 3,
+                        frequency: 0.7,
+                        intensity: 4
+                    },
+                    intense: {
+                        threshold: 2,
+                        frequency: 1.0,
+                        intensity: 6
+                    },
+                    extreme: {
+                        threshold: 1,
+                        frequency: 1.5,
+                        intensity: 10
+                    }
+                };
+
+                const style = scrollStyles[this.settings.scrollStyle];
+                if (!style || Math.abs(deltaY) < style.threshold) return;
+
+                // Create scroll-based splats with probability
+                if (Math.random() < style.frequency) {
+                    const splatCount = Math.min(style.intensity, Math.ceil(this.scrollVelocity / 20));
+
+                    // Apply scroll pattern
+                    this.createScrollPattern(splatCount);
+                    console.log(`🌊 Scroll ${this.settings.scrollPattern || 'linear'}: ${splatCount} splats (${this.settings.scrollStyle} mode)`);
+                }
+            }
+
+            // Control panel removed - now managed by SuperAdmin
+            // Settings are loaded from localStorage and applied automatically
+
+
+
+
+
+            }
+
+            applyColorMode(mode) {
+                const colorModes = {
+                    rainbow: { r: 1.0, g: 0.8, b: 0.6 },
+                    ocean: { r: 0.2, g: 0.6, b: 1.0 },
+                    fire: { r: 1.0, g: 0.4, b: 0.1 },
+                    neon: { r: 0.8, g: 0.2, b: 1.0 },
+                    pastel: { r: 0.9, g: 0.7, b: 0.8 },
+                    monochrome: { r: 0.5, g: 0.5, b: 0.5 },
+                    galaxy: { r: 0.6, g: 0.3, b: 0.9 }
+                };
+
+                if (typeof config !== 'undefined' && colorModes[mode]) {
+                    // Apply color mode (this would need WebGL shader modifications for full effect)
+                    console.log(`🎨 Color mode changed to: ${mode}`);
+                }
+            }
+
+            applyIntensity(intensity) {
+                if (typeof config !== 'undefined') {
+                    config.SPLAT_FORCE = (this.settings.baseForce || 3000) * intensity;
+                    console.log(`⚡ Effect intensity: ${intensity}x (Force: ${config.SPLAT_FORCE})`);
+                }
+            }
+
+            applySpeed(speed) {
+                if (typeof config !== 'undefined') {
+                    config.COLOR_UPDATE_SPEED = (this.settings.baseColorSpeed || 10) * speed;
+                    console.log(`🏃 Fluid speed: ${speed}x (Color Speed: ${config.COLOR_UPDATE_SPEED})`);
+                }
+            }
+
+            applySplatSize(size) {
+                if (typeof config !== 'undefined') {
+                    config.SPLAT_RADIUS = size;
+                    console.log(`📏 Splat size: ${size}`);
+                }
+            }
+
+            applyTurbulence(turbulence) {
+                if (typeof config !== 'undefined') {
+                    config.CURL = turbulence;
+                    console.log(`🌪️ Turbulence: ${turbulence}`);
+                }
+            }
+
+            toggleMouseFollow(enabled) {
+                this.settings.mouseFollow = enabled;
+                if (enabled) {
+                    this.setupMouseFollow();
+                    console.log('🖱️ Mouse follow enabled');
+                } else {
+                    console.log('🖱️ Mouse follow disabled');
+                }
+            }
+
+            setupMouseFollow() {
+                if (this.settings.mouseFollow) {
+                    document.addEventListener('mousemove', (e) => {
+                        if (typeof multipleSplats === 'function' && Math.random() < 0.1) {
+                            // Create occasional splats following mouse
+                            multipleSplats(1);
+                        }
+                    });
+                }
+            }
+
+            toggleBloom(enabled) {
+                if (typeof config !== 'undefined') {
+                    config.BLOOM = enabled;
+                    console.log(`✨ Bloom effect: ${enabled ? 'enabled' : 'disabled'}`);
+                }
+            }
+
+            toggleParticleMode(enabled) {
+                if (typeof config !== 'undefined') {
+                    // Particle mode would modify rendering style
+                    config.SHADING = !enabled; // Disable shading for particle effect
+                    console.log(`🎆 Particle mode: ${enabled ? 'enabled' : 'disabled'}`);
+                }
+            }
+
+            applySplatSpeed(speed) {
+                this.settings.splatSpeed = speed;
+                console.log(`⚡ Splat speed: ${speed}x`);
+            }
+
+            setDragMode(mode) {
+                this.settings.dragMode = mode;
+                console.log(`🖱️ Drag mode: ${mode}`);
+            }
+
+            setScrollPattern(pattern) {
+                this.settings.scrollPattern = pattern;
+                console.log(`📜 Scroll pattern: ${pattern}`);
+            }
+
+            createScrollPattern(splatCount) {
+                const pattern = this.settings.scrollPattern || 'linear';
+
+                switch (pattern) {
+                    case 'linear':
+                        multipleSplats(splatCount);
+                        break;
+
+                    case 'wave':
+                        for (let i = 0; i < splatCount; i++) {
+                            setTimeout(() => {
+                                multipleSplats(1);
+                            }, i * 100);
+                        }
+                        break;
+
+                    case 'spiral':
+                        for (let i = 0; i < splatCount; i++) {
+                            setTimeout(() => {
+                                multipleSplats(1);
+                            }, i * 50);
+                        }
+                        break;
+
+                    case 'random':
+                        for (let i = 0; i < splatCount * 2; i++) {
+                            setTimeout(() => {
+                                if (Math.random() < 0.7) {
+                                    multipleSplats(1);
+                                }
+                            }, Math.random() * 300);
+                        }
+                        break;
+
+                    case 'circle':
+                        const delay = 1000 / (this.settings.splatSpeed || 1);
+                        for (let i = 0; i < splatCount; i++) {
+                            setTimeout(() => {
+                                multipleSplats(1);
+                            }, i * (delay * 0.1));
+                        }
+                        break;
+
+                    default:
+                        multipleSplats(splatCount);
+                }
+            }
+
+            drawText(text, fontSize) {
+                if (!text.trim()) return;
+
+                const canvas = document.querySelector('canvas');
+                if (!canvas) return;
+
+                // Create a temporary canvas to get text path data
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvas.width;
+                tempCanvas.height = canvas.height;
+                const ctx = tempCanvas.getContext('2d');
+
+                // Set font and get text metrics
+                ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+
+                // Draw text to get pixel data
+                ctx.fillStyle = 'white';
+                ctx.fillText(text, centerX, centerY);
+
+                // Get image data to find text pixels
+                const imageData = ctx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+                const pixels = imageData.data;
+
+                // Find all white pixels (text pixels) and create splat points
+                const textPoints = [];
+                const sampleRate = 3; // Sample every 3rd pixel for performance
+
+                for (let y = 0; y < tempCanvas.height; y += sampleRate) {
+                    for (let x = 0; x < tempCanvas.width; x += sampleRate) {
+                        const index = (y * tempCanvas.width + x) * 4;
+                        const alpha = pixels[index + 3]; // Alpha channel
+
+                        if (alpha > 128) { // If pixel is part of text
+                            textPoints.push({ x, y });
+                        }
+                    }
+                }
+
+                // Limit points for performance
+                const maxPoints = 200;
+                if (textPoints.length > maxPoints) {
+                    // Randomly sample points to stay within limit
+                    const sampledPoints = [];
+                    for (let i = 0; i < maxPoints; i++) {
+                        const randomIndex = Math.floor(Math.random() * textPoints.length);
+                        sampledPoints.push(textPoints[randomIndex]);
+                    }
+                    textPoints.length = 0;
+                    textPoints.push(...sampledPoints);
+                }
+
+                // Create precise text splats at pixel positions
+                textPoints.forEach((point, index) => {
+                    setTimeout(() => {
+                        const x = point.x / canvas.width;
+                        const y = point.y / canvas.height;
+
+                        // Create a bright color for text
+                        const color = {
+                            r: 2.0 + Math.random() * 3.0,
+                            g: 2.0 + Math.random() * 3.0,
+                            b: 2.0 + Math.random() * 3.0
+                        };
+
+                        // Use the new textSplat function for precise, stationary splats
+                        if (typeof textSplat === 'function') {
+                            textSplat(x, y, color);
+                        }
+                    }, index * (30 / (this.settings.splatSpeed || 1)));
+                });
+
+                console.log(`✍️ Drawing text: "${text}" with ${textPoints.length} splat points (size: ${fontSize})`);
+            }
+
+            generatePattern(pattern) {
+                const canvas = document.querySelector('canvas');
+                if (!canvas) return;
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const radius = Math.min(canvas.width, canvas.height) * 0.2;
+
+                let points = [];
+
+                switch (pattern) {
+                    case 'circle':
+                        for (let i = 0; i < 20; i++) {
+                            const angle = (i / 20) * Math.PI * 2;
+                            points.push({
+                                x: centerX + Math.cos(angle) * radius,
+                                y: centerY + Math.sin(angle) * radius
+                            });
+                        }
+                        break;
+
+                    case 'heart':
+                        for (let i = 0; i < 30; i++) {
+                            const t = (i / 30) * Math.PI * 2;
+                            const x = 16 * Math.pow(Math.sin(t), 3);
+                            const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                            points.push({
+                                x: centerX + x * 3,
+                                y: centerY - y * 3
+                            });
+                        }
+                        break;
+
+                    case 'star':
+                        for (let i = 0; i < 10; i++) {
+                            const angle = (i / 10) * Math.PI * 2;
+                            const r = (i % 2 === 0) ? radius : radius * 0.5;
+                            points.push({
+                                x: centerX + Math.cos(angle) * r,
+                                y: centerY + Math.sin(angle) * r
+                            });
+                        }
+                        break;
+
+                    case 'spiral':
+                        for (let i = 0; i < 50; i++) {
+                            const angle = (i / 50) * Math.PI * 6;
+                            const r = (i / 50) * radius;
+                            points.push({
+                                x: centerX + Math.cos(angle) * r,
+                                y: centerY + Math.sin(angle) * r
+                            });
+                        }
+                        break;
+
+                    case 'wave':
+                        for (let i = 0; i < 30; i++) {
+                            const x = (i / 30) * canvas.width;
+                            const y = centerY + Math.sin((i / 30) * Math.PI * 4) * radius * 0.5;
+                            points.push({ x, y });
+                        }
+                        break;
+
+                    case 'infinity':
+                        for (let i = 0; i < 40; i++) {
+                            const t = (i / 40) * Math.PI * 2;
+                            const scale = radius * 0.8;
+                            points.push({
+                                x: centerX + scale * Math.cos(t) / (1 + Math.pow(Math.sin(t), 2)),
+                                y: centerY + scale * Math.sin(t) * Math.cos(t) / (1 + Math.pow(Math.sin(t), 2))
+                            });
+                        }
+                        break;
+                }
+
+                // Create splats at pattern points
+                points.forEach((point, index) => {
+                    setTimeout(() => {
+                        if (typeof multipleSplats === 'function') {
+                            multipleSplats(1);
+                        }
+                    }, index * (1000 / this.settings.splatSpeed || 1) * 0.05);
+                });
+
+                console.log(`🎨 Generated ${pattern} pattern with ${points.length} points`);
+            }
+
+            toggleDrawingMode(enabled) {
+                this.settings.drawingMode = enabled;
+                if (enabled) {
+                    this.setupDrawingMode();
+                    console.log('✏️ Drawing mode enabled - click and drag to draw!');
+                } else {
+                    console.log('✏️ Drawing mode disabled');
+                }
+            }
+
+            setupDrawingMode() {
+                if (!this.settings.drawingMode) return;
+
+                const canvas = document.querySelector('canvas');
+                if (!canvas) return;
+
+                let isDrawing = false;
+
+                const startDrawing = (e) => {
+                    if (this.settings.drawingMode) {
+                        isDrawing = true;
+                    }
+                };
+
+                const draw = (e) => {
+                    if (this.settings.drawingMode && isDrawing) {
+                        if (typeof multipleSplats === 'function') {
+                            multipleSplats(1);
+                        }
+                    }
+                };
+
+                const stopDrawing = () => {
+                    isDrawing = false;
+                };
+
+                canvas.addEventListener('mousedown', startDrawing);
+                canvas.addEventListener('mousemove', draw);
+                canvas.addEventListener('mouseup', stopDrawing);
+                canvas.addEventListener('mouseleave', stopDrawing);
+            }
+
+            // setupControlEvents() method removed - controls now managed by SuperAdmin
+            setupControlEvents_REMOVED() {
+                // Toggle controls
+                document.getElementById('toggle-controls').addEventListener('click', () => {
+                    const content = document.querySelector('.control-content');
+                    const button = document.getElementById('toggle-controls');
+
+                    if (content.classList.contains('hidden')) {
+                        content.classList.remove('hidden');
+                        button.textContent = '−';
+                    } else {
+                        content.classList.add('hidden');
+                        button.textContent = '+';
+                    }
+                });
+
+                // Animation style change
+                document.getElementById('animation-style').addEventListener('change', (e) => {
+                    this.applyAnimationStyle(e.target.value);
+                });
+
+                // Scroll style change
+                document.getElementById('scroll-style').addEventListener('change', (e) => {
+                    this.settings.scrollStyle = e.target.value;
+                    console.log(`🌊 Scroll style changed to: ${e.target.value}`);
+                });
+
+                // Manual splat creation
+                document.getElementById('create-splat').addEventListener('click', () => {
+                    if (typeof multipleSplats === 'function') {
+                        multipleSplats(1);
+                        console.log('🎨 Manual splat created');
+                    }
+                });
+
+                // Random splats with timing control
+                let randomSplatInterval = null;
+                document.getElementById('random-splats').addEventListener('click', () => {
+                    if (randomSplatInterval) {
+                        // Stop random splats
+                        clearInterval(randomSplatInterval);
+                        randomSplatInterval = null;
+                        document.getElementById('random-splats').textContent = 'Random Splats';
+                        console.log('🛑 Random splats stopped');
+                    } else {
+                        // Start random splats
+                        const timing = parseInt(document.getElementById('splat-timing').value);
+                        randomSplatInterval = setInterval(() => {
+                            if (typeof multipleSplats === 'function') {
+                                multipleSplats(Math.floor(Math.random() * 3) + 1);
+                            }
+                        }, timing);
+                        document.getElementById('random-splats').textContent = 'Stop Splats';
+                        console.log(`🎨 Random splats started with ${timing}ms timing`);
+                    }
+                });
+
+                // Splat timing control
+                document.getElementById('splat-timing').addEventListener('input', (e) => {
+                    const value = e.target.value;
+                    document.getElementById('splat-timing-value').textContent = value;
+
+                    // If random splats are running, restart with new timing
+                    if (randomSplatInterval) {
+                        clearInterval(randomSplatInterval);
+                        randomSplatInterval = setInterval(() => {
+                            if (typeof multipleSplats === 'function') {
+                                multipleSplats(Math.floor(Math.random() * 3) + 1);
+                            }
+                        }, parseInt(value));
+                        console.log(`⏱️ Random splat timing updated to ${value}ms`);
+                    }
+                });
+
+                // Clear fluid
+                document.getElementById('clear-fluid').addEventListener('click', () => {
+                    if (typeof config !== 'undefined') {
+                        // Reset the simulation
+                        config.DENSITY_DISSIPATION = 0.99;
+                        config.VELOCITY_DISSIPATION = 0.2;
+                        setTimeout(() => {
+                            config.DENSITY_DISSIPATION = this.settings.density || 0.998;
+                            config.VELOCITY_DISSIPATION = this.settings.velocity || 0.4;
+                        }, 100);
+                        console.log('🧹 Fluid cleared');
+                    }
+                });
+
+                // Auto splats toggle
+                let autoSplatsInterval = null;
+                document.getElementById('auto-splats').addEventListener('click', (e) => {
+                    if (autoSplatsInterval) {
+                        clearInterval(autoSplatsInterval);
+                        autoSplatsInterval = null;
+                        e.target.textContent = 'Auto Splats';
+                        console.log('⏹️ Auto splats stopped');
+                    } else {
+                        autoSplatsInterval = setInterval(() => {
+                            if (typeof multipleSplats === 'function') {
+                                multipleSplats(1);
+                            }
+                        }, 3000);
+                        e.target.textContent = 'Stop Auto';
+                        console.log('▶️ Auto splats started (3000ms timing - every 3 seconds)');
+                    }
+                });
+
+                // Color mode change
+                document.getElementById('color-mode').addEventListener('change', (e) => {
+                    this.applyColorMode(e.target.value);
+                });
+
+                // Effect intensity slider
+                document.getElementById('effect-intensity').addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    document.getElementById('intensity-value').textContent = value.toFixed(1) + 'x';
+                    this.applyIntensity(value);
+                });
+
+                // Fluid speed slider
+                document.getElementById('fluid-speed').addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    document.getElementById('speed-value').textContent = value.toFixed(1) + 'x';
+                    this.applySpeed(value);
+                });
+
+                // Splat size slider
+                document.getElementById('splat-size').addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    document.getElementById('size-value').textContent = value.toFixed(2);
+                    this.applySplatSize(value);
+                });
+
+                // Turbulence slider
+                document.getElementById('turbulence').addEventListener('input', (e) => {
+                    const value = parseInt(e.target.value);
+                    document.getElementById('turbulence-value').textContent = value;
+                    this.applyTurbulence(value);
+                });
+
+                // Mouse follow checkbox
+                document.getElementById('mouse-follow').addEventListener('change', (e) => {
+                    this.toggleMouseFollow(e.target.checked);
+                });
+
+                // Bloom effect checkbox
+                document.getElementById('bloom-effect').addEventListener('change', (e) => {
+                    this.toggleBloom(e.target.checked);
+                });
+
+                // Particle mode checkbox
+                document.getElementById('particle-mode').addEventListener('change', (e) => {
+                    this.toggleParticleMode(e.target.checked);
+                });
+
+                // Splat speed slider
+                document.getElementById('splat-speed').addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
+                    document.getElementById('splat-speed-value').textContent = value.toFixed(1) + 'x';
+                    this.applySplatSpeed(value);
+                });
+
+                // Drag mode dropdown
+                document.getElementById('drag-mode').addEventListener('change', (e) => {
+                    this.setDragMode(e.target.value);
+                });
+
+                // Scroll pattern dropdown
+                document.getElementById('scroll-pattern').addEventListener('change', (e) => {
+                    this.setScrollPattern(e.target.value);
+                });
+
+
+
+
+
+                // Pattern generator dropdown
+                document.getElementById('pattern-generator').addEventListener('change', (e) => {
+                    if (e.target.value) {
+                        this.generatePattern(e.target.value);
+                        e.target.value = ''; // Reset selection
+                    }
+                });
+
+                // Drawing mode checkbox
+                document.getElementById('drawing-mode').addEventListener('change', (e) => {
+                    this.toggleDrawingMode(e.target.checked);
+                });
+
+                // Enter key support for text input
+                document.getElementById('text-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        const text = e.target.value;
+                        const fontSize = parseInt(document.getElementById('font-size').value);
+                        this.drawText(text, fontSize);
+                    }
+                });
+            }
+        }
+
+        // Initialize Fluid Controller and make it globally accessible
+        const fluidController = new FluidController();
+        window.fluidController = fluidController; // Make globally accessible for WebGL
+    </script>
+</body>
+</html>

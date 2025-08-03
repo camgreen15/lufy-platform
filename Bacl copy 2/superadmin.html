@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lufy SuperAdmin - Homepage Manager</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <script> window.FontAwesomeConfig = { autoReplaceSvg: 'nest'};</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- WebGL Fluid Background -->
+    <script type="text/javascript" src="WebGL-Fluid-Simulation/dat.gui.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark': {
+                            700: '#1a1a2e',
+                            800: '#16213e',
+                            900: '#0f0f23'
+                        },
+                        'neon-blue': '#00d4ff',
+                        'neon-purple': '#8b5cf6',
+                        'neon-pink': '#ff006e'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* WebGL Canvas Background - Same as homepage */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+
+        /* Ensure interactive elements work with WebGL background */
+        .interactive {
+            position: relative;
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        /* Content should be above canvas but allow interaction */
+        .content-layer {
+            position: relative;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .content-layer * {
+            pointer-events: none;
+        }
+
+        .content-layer .interactive {
+            pointer-events: auto;
+        }
+
+        .content-layer .interactive * {
+            pointer-events: auto;
+        }
+
+        /* Enhanced Glassmorphism for better visibility over WebGL */
+        .glassmorphism {
+            background: rgba(15, 15, 35, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .glassmorphism-strong {
+            background: rgba(15, 15, 35, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Neon Effects matching homepage */
+        .neon-glow {
+            text-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff, 0 0 30px #00d4ff;
+        }
+
+        .neon-text {
+            background: linear-gradient(45deg, #00d4ff, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .neon-border {
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5), inset 0 0 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .neon-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .neon-button::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            z-index: -1;
+            background: linear-gradient(45deg, #00d4ff, #8b5cf6, #ff006e, #00d4ff);
+            background-size: 400%;
+            border-radius: inherit;
+            animation: glowing 20s linear infinite;
+        }
+
+        .neon-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Enhanced Action Button Styles */
+        .action-button {
+            position: relative;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(139, 92, 246, 0.1));
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .action-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .action-button:hover::before {
+            left: 100%;
+        }
+
+        .action-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            border-color: rgba(0, 212, 255, 0.6);
+            box-shadow:
+                0 8px 25px rgba(0, 212, 255, 0.25),
+                0 0 20px rgba(139, 92, 246, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .action-button:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .action-button.active {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(139, 92, 246, 0.2));
+            border-color: rgba(0, 212, 255, 0.8);
+            box-shadow:
+                0 0 20px rgba(0, 212, 255, 0.4),
+                inset 0 0 20px rgba(139, 92, 246, 0.1);
+        }
+
+        .action-button i {
+            margin-right: 8px;
+            font-size: 1.1em;
+        }
+
+        /* Specialized button colors */
+        .action-button.create { border-color: rgba(34, 197, 94, 0.3); }
+        .action-button.create:hover { border-color: rgba(34, 197, 94, 0.8); box-shadow: 0 8px 25px rgba(34, 197, 94, 0.25); }
+
+        .action-button.clear { border-color: rgba(239, 68, 68, 0.3); }
+        .action-button.clear:hover { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 8px 25px rgba(239, 68, 68, 0.25); }
+
+        .action-button.random { border-color: rgba(168, 85, 247, 0.3); }
+        .action-button.random:hover { border-color: rgba(168, 85, 247, 0.8); box-shadow: 0 8px 25px rgba(168, 85, 247, 0.25); }
+
+        .action-button.auto { border-color: rgba(255, 159, 64, 0.3); }
+        .action-button.auto:hover { border-color: rgba(255, 159, 64, 0.8); box-shadow: 0 8px 25px rgba(255, 159, 64, 0.25); }
+
+        @keyframes glowing {
+            0% { background-position: 0 0; }
+            50% { background-position: 400% 0; }
+            100% { background-position: 0 0; }
+        }
+
+        /* WebGL Controls */
+        .webgl-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* Enhanced Drag and Drop */
+        .drag-handle {
+            cursor: grab;
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .drag-handle:hover {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            transform: scale(1.1);
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .sortable-ghost {
+            opacity: 0.3;
+            transform: scale(0.95);
+            background: rgba(139, 92, 246, 0.1) !important;
+            border: 2px dashed rgba(139, 92, 246, 0.5) !important;
+        }
+
+        .sortable-chosen {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+            border-color: rgba(0, 212, 255, 0.6) !important;
+        }
+
+        .sortable-drag {
+            opacity: 0.8;
+            transform: rotate(5deg);
+        }
+
+        /* Section Item Enhancements */
+        .section-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.05), transparent);
+            transition: left 0.6s;
+        }
+
+        .section-item:hover::before {
+            left: 100%;
+        }
+
+        .section-item:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 212, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .section-item.disabled {
+            opacity: 0.6;
+            background: rgba(239, 68, 68, 0.05);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .section-item.disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Edit Button Enhancements */
+        .edit-section-btn {
+            transition: all 0.3s ease;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .edit-section-btn:hover {
+            background: rgba(139, 92, 246, 0.1);
+            color: #8b5cf6;
+            transform: scale(1.1);
+        }
+
+        /* Toggle Switch Enhancements */
+        .section-toggle {
+            transition: all 0.3s ease;
+        }
+
+        .section-toggle:checked + .toggle-slider {
+            background: linear-gradient(45deg, #00d4ff, #8b5cf6);
+        }
+
+        .toggle-slider {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Collapsible Section Styles */
+        .collapsible-header {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            border-radius: 12px;
+            padding: 16px 20px;
+            background: rgba(15, 15, 35, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+        }
+
+        .collapsible-header:hover {
+            background: rgba(0, 212, 255, 0.05);
+            border-color: rgba(0, 212, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .collapsible-header.active {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .collapsible-icon {
+            transition: transform 0.3s ease;
+            font-size: 1.2em;
+            color: #00d4ff;
+        }
+
+        .collapsible-header.active .collapsible-icon {
+            transform: rotate(90deg);
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        .collapsible-content.active {
+            max-height: 2000px;
+            opacity: 1;
+            transform: translateY(0);
+            padding-bottom: 24px;
+        }
+
+        .collapsible-section {
+            margin-bottom: 24px;
+        }
+
+        /* Section Status Indicators */
+        .section-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-status.expanded {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+
+        .section-status.collapsed {
+            background: rgba(107, 114, 128, 0.1);
+            color: #9ca3af;
+            border: 1px solid rgba(107, 114, 128, 0.2);
+        }
+
+        /* Enhanced Slider Styles */
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(90deg, #374151 0%, #4B5563 50%, #6B7280 100%);
+            outline: none;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #8b5cf6);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #8b5cf6);
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.8);
+        }
+
+        .slider:focus {
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .glassmorphism {
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+            }
+
+            .action-button {
+                padding: 10px 16px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;500;600;700;800;900&amp;display=swap"><style>
+      body {
+        font-family: 'Inter', sans-serif !important;
+      }
+      
+      /* Preserve Font Awesome icons */
+      .fa, .fas, .far, .fal, .fab {
+        font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+      }
+    </style><style>
+  .highlighted-section {
+    outline: 2px solid #3F20FB;
+    background-color: rgba(63, 32, 251, 0.1);
+  }
+
+  .edit-button {
+    position: absolute;
+    z-index: 1000;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+
+  html, body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  </style></head>
+<body class="text-white overflow-x-hidden font-inter min-h-screen">
+
+    <!-- WebGL Fluid Background Canvas -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Main Content Layer -->
+    <div class="content-layer">
+        <!-- WebGL Controls (moved from homepage) -->
+        <div class="webgl-controls">
+            <div class="glassmorphism rounded-lg p-3">
+                <button id="webgl-toggle" class="interactive text-white hover:text-neon-blue transition-colors" title="Toggle WebGL Background">
+                    <i class="fas fa-eye text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div id="header" class="glassmorphism-strong fixed top-0 left-0 right-0 z-50 px-5 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="text-2xl font-bold neon-text">
+                    Lufy
+                </div>
+                <span class="ml-4 text-sm text-gray-300">Super Admin Dashboard</span>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <button onclick="previewHomepage()" class="interactive neon-button text-white font-medium px-4 py-2 rounded-full glassmorphism hover:neon-border transition duration-300 flex items-center space-x-2" style="pointer-events: auto;">
+                    <i class="fa-solid fa-eye text-sm"></i>
+                    <span>Preview Homepage</span>
+                </button>
+                <button onclick="saveChanges()" class="interactive neon-button text-white font-medium px-4 py-2 rounded-full glassmorphism hover:neon-border transition duration-300 flex items-center space-x-2" style="pointer-events: auto;">
+                    <i class="fa-solid fa-save text-sm"></i>
+                    <span>Save</span>
+                </button>
+                <button class="interactive text-white font-medium px-4 py-2 rounded-full glassmorphism hover:bg-white hover:bg-opacity-10 transition duration-300 flex items-center space-x-2" style="pointer-events: auto;">
+                    <i class="fa-solid fa-user text-sm"></i>
+                    <span>Admin</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <main id="dashboard-main" class="pt-24 px-5 pb-10">
+            <div class="container mx-auto max-w-7xl">
+
+                <!-- Welcome Section -->
+                <section id="welcome-section" class="mb-8">
+                    <div class="glassmorphism rounded-3xl p-8 shadow-2xl">
+                    <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+                        <div>
+                            <h1 class="text-4xl font-bold mb-3">
+                                Manage <span class="neon-text neon-glow">Lufy</span> Homepage
+                            </h1>
+                            <p class="text-gray-200 text-lg">Control content, sections, and WebGL fluid background settings</p>
+                            <div class="mt-4 flex items-center space-x-4 text-sm text-gray-300">
+                                <span class="flex items-center">
+                                    <i class="fas fa-globe mr-2 text-neon-blue"></i>
+                                    Connected to SuperDesignerHomepage
+                                </span>
+                                <span class="flex items-center">
+                                    <i class="fas fa-palette mr-2 text-neon-purple"></i>
+                                    WebGL Background Active
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="glassmorphism rounded-xl p-4 text-center neon-border">
+                                <div class="text-2xl font-bold neon-text">v2.1.3</div>
+                                <div class="text-xs text-gray-300">Current Version</div>
+                            </div>
+                            <div class="glassmorphism rounded-xl p-4 text-center neon-border">
+                                <div class="text-2xl font-bold neon-text">Live</div>
+                                <div class="text-xs text-gray-300">Status</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section id="quick-actions" class="mb-8">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <button id="edit-content-btn" class="interactive glassmorphism rounded-2xl p-6 backdrop-blur-xl border border-white border-opacity-10 shadow-xl hover:border-neon-blue hover:border-opacity-30 transition duration-300 text-left" style="pointer-events: auto;">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-r from-neon-blue to-neon-purple rounded-xl flex items-center justify-center">
+                                <i class="fa-solid fa-edit text-xl text-white"></i>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-gray-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Edit Homepage Content</h3>
+                        <p class="text-gray-300">Modify hero text, sections, and layout</p>
+                    </button>
+
+                    <button id="webgl-settings-btn" class="interactive glassmorphism rounded-2xl p-6 backdrop-blur-xl border border-white border-opacity-10 shadow-xl hover:border-neon-purple hover:border-opacity-30 transition duration-300 text-left" style="pointer-events: auto;">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-r from-neon-purple to-neon-blue rounded-xl flex items-center justify-center">
+                                <i class="fa-solid fa-palette text-xl text-white"></i>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-gray-400"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">WebGL Background</h3>
+                        <p class="text-gray-300">Configure fluid simulation settings</p>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Content Editor Panel -->
+            <section id="content-editor" class="mb-8">
+                <div class="glassmorphism rounded-3xl p-8 backdrop-blur-xl border border-white border-opacity-10 shadow-2xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold flex items-center">
+                            <i class="fa-solid fa-edit text-neon-blue mr-3"></i>
+                            Homepage Content Editor
+                        </h2>
+                        <div class="flex items-center space-x-3">
+                            <button id="expand-all-sections" class="interactive text-sm text-neon-blue hover:text-neon-purple transition" style="pointer-events: auto;">
+                                <i class="fas fa-expand-arrows-alt mr-1"></i>Expand All
+                            </button>
+                            <button id="collapse-all-sections" class="interactive text-sm text-gray-400 hover:text-white transition" style="pointer-events: auto;">
+                                <i class="fas fa-compress-arrows-alt mr-1"></i>Collapse All
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hero Section Editor -->
+                    <div class="collapsible-section">
+                        <div class="collapsible-header active" data-section="hero-editor">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-chevron-right collapsible-icon mr-3"></i>
+                                    <h3 class="text-lg font-semibold text-neon-blue">Hero Section</h3>
+                                    <div class="w-3 h-3 bg-neon-blue rounded-full ml-3 opacity-80"></div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="section-status expanded">Expanded</span>
+                                    <span class="text-xs text-gray-400">Main landing area</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="collapsible-content active" id="hero-editor-content">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Main Title</label>
+                                    <input type="text" value="Your Music Empire Starts Here" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/20 shadow-inner" style="pointer-events: auto;">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Neon Highlight Word</label>
+                                    <select id="neon-highlight-select" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/20 shadow-inner" style="pointer-events: auto;">
+                                        <option value="">Select word to highlight</option>
+                                    </select>
+                                    <p class="text-xs text-gray-400 mt-1">Choose any word from your title to apply neon glow effect</p>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <label class="block text-sm font-medium mb-2 text-gray-200">Subtitle</label>
+                                <textarea rows="3" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/20 resize-none shadow-inner" style="pointer-events: auto;">The all-in-one platform where artists and producers build their branded digital presence, sell music &amp; merch, and connect with fans—all under one roof</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Management -->
+                    <div class="collapsible-section">
+                        <div class="collapsible-header" data-section="section-manager">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-chevron-right collapsible-icon mr-3"></i>
+                                    <h3 class="text-lg font-semibold text-neon-purple">Section Management</h3>
+                                    <div class="w-3 h-3 bg-neon-purple rounded-full ml-3 opacity-80"></div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="section-status collapsed">Collapsed</span>
+                                    <span class="text-xs text-gray-400">Drag & drop sections</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="collapsible-content" id="section-manager-content">
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="text-sm text-gray-300">Manage homepage sections order and visibility</div>
+                                <div class="flex items-center space-x-3">
+                                    <button id="add-section-btn" class="interactive action-button text-white text-sm px-3 py-2" style="pointer-events: auto; border-color: rgba(34, 197, 94, 0.3);">
+                                        <i class="fas fa-plus"></i>Add Section
+                                    </button>
+                                    <button id="reset-sections-btn" class="interactive action-button text-white text-sm px-3 py-2" style="pointer-events: auto; border-color: rgba(255, 159, 64, 0.3);">
+                                        <i class="fas fa-refresh"></i>Reset Order
+                                    </button>
+                                </div>
+                            </div>
+
+                        <div id="sections-container" class="space-y-4">
+                            <div class="section-item glassmorphism rounded-xl p-4 border border-white border-opacity-10 flex items-center justify-between" data-section="hero">
+                                <div class="flex items-center">
+                                    <div class="drag-handle mr-4 text-gray-400 interactive" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-grip-vertical"></i>
+                                    </div>
+                                    <div class="flex items-center mr-4">
+                                        <div class="w-3 h-3 bg-neon-blue rounded-full mr-3 opacity-80"></div>
+                                        <div>
+                                            <h4 class="font-medium">Hero Section</h4>
+                                            <p class="text-sm text-gray-400">Main landing area with call-to-action</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded">Required</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" checked class="section-toggle sr-only peer" data-section="hero">
+                                        <div class="toggle-slider w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-blue"></div>
+                                    </label>
+                                    <button class="edit-section-btn text-gray-400 hover:text-white interactive" data-section="hero" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="section-item glassmorphism rounded-xl p-4 border border-white border-opacity-10 flex items-center justify-between" data-section="social-proof">
+                                <div class="flex items-center">
+                                    <div class="drag-handle mr-4 text-gray-400 interactive" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-grip-vertical"></i>
+                                    </div>
+                                    <div class="flex items-center mr-4">
+                                        <div class="w-3 h-3 bg-neon-purple rounded-full mr-3 opacity-80"></div>
+                                        <div>
+                                            <h4 class="font-medium">Social Proof</h4>
+                                            <p class="text-sm text-gray-400">Community and trust indicators</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-xs text-neon-blue bg-neon-blue bg-opacity-10 px-2 py-1 rounded">Active</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" checked class="section-toggle sr-only peer" data-section="social-proof">
+                                        <div class="toggle-slider w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-blue"></div>
+                                    </label>
+                                    <button class="edit-section-btn text-gray-400 hover:text-white interactive" data-section="social-proof" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="section-item glassmorphism rounded-xl p-4 border border-white border-opacity-10 flex items-center justify-between" data-section="features">
+                                <div class="flex items-center">
+                                    <div class="drag-handle mr-4 text-gray-400 interactive" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-grip-vertical"></i>
+                                    </div>
+                                    <div class="flex items-center mr-4">
+                                        <div class="w-3 h-3 bg-neon-pink rounded-full mr-3 opacity-80"></div>
+                                        <div>
+                                            <h4 class="font-medium">Features</h4>
+                                            <p class="text-sm text-gray-400">Platform features showcase</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-xs text-neon-blue bg-neon-blue bg-opacity-10 px-2 py-1 rounded">Active</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" checked class="section-toggle sr-only peer" data-section="features">
+                                        <div class="toggle-slider w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-blue"></div>
+                                    </label>
+                                    <button class="edit-section-btn text-gray-400 hover:text-white interactive" data-section="features" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="section-item glassmorphism rounded-xl p-4 border border-white border-opacity-10 flex items-center justify-between" data-section="pricing">
+                                <div class="flex items-center">
+                                    <div class="drag-handle mr-4 text-gray-400 interactive" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-grip-vertical"></i>
+                                    </div>
+                                    <div class="flex items-center mr-4">
+                                        <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3 opacity-80"></div>
+                                        <div>
+                                            <h4 class="font-medium">Pricing</h4>
+                                            <p class="text-sm text-gray-400">Plans and pricing table</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded">Disabled</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="section-toggle sr-only peer" data-section="pricing">
+                                        <div class="toggle-slider w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-blue"></div>
+                                    </label>
+                                    <button class="edit-section-btn text-gray-400 hover:text-white interactive" data-section="pricing" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="section-item glassmorphism rounded-xl p-4 border border-white border-opacity-10 flex items-center justify-between" data-section="testimonials">
+                                <div class="flex items-center">
+                                    <div class="drag-handle mr-4 text-gray-400 interactive" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-grip-vertical"></i>
+                                    </div>
+                                    <div class="flex items-center mr-4">
+                                        <div class="w-3 h-3 bg-green-500 rounded-full mr-3 opacity-80"></div>
+                                        <div>
+                                            <h4 class="font-medium">Testimonials</h4>
+                                            <p class="text-sm text-gray-400">Customer reviews and feedback</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded">Disabled</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="section-toggle sr-only peer" data-section="testimonials">
+                                        <div class="toggle-slider w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-blue"></div>
+                                    </label>
+                                    <button class="edit-section-btn text-gray-400 hover:text-white interactive" data-section="testimonials" style="pointer-events: auto;">
+                                        <i class="fa-solid fa-edit"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                            <div class="mt-6 p-4 glassmorphism rounded-xl border border-white border-opacity-10">
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-gray-300">Section Order:</span>
+                                    <span id="section-order-display" class="text-neon-blue font-mono">hero → social-proof → features → pricing → testimonials</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- WebGL Background Controls (Global Site Background) -->
+            <section id="webgl-editor" class="mb-8">
+                <div class="glassmorphism rounded-3xl p-8 shadow-2xl">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <i class="fa-solid fa-palette text-neon-purple mr-3"></i>
+                        Global WebGL Background Controls
+                    </h2>
+                    <p class="text-gray-300 mb-6">Control the fluid background that appears on all pages of your site</p>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Animation Settings -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4 text-neon-blue">Animation Settings</h3>
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <label class="text-sm font-medium">Enable Fluid Background</label>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="fluid-enabled" checked class="sr-only peer">
+                                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-purple"></div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Animation Style</label>
+                                    <select id="animation-style" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/20" style="pointer-events: auto;">
+                                        <option value="smooth" selected>Smooth & Calm</option>
+                                        <option value="organic">Organic Flow</option>
+                                        <option value="energetic">Energetic</option>
+                                        <option value="minimal">Minimal</option>
+                                        <option value="explosive">Explosive</option>
+                                        <option value="dreamy">Dreamy</option>
+                                        <option value="chaotic">Chaotic</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Scroll Interaction</label>
+                                    <select id="scroll-style" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/20" style="pointer-events: auto;">
+                                        <option value="gentle" selected>Gentle Response</option>
+                                        <option value="responsive">Responsive</option>
+                                        <option value="dynamic">Dynamic</option>
+                                        <option value="intense">Intense</option>
+                                        <option value="extreme">Extreme</option>
+                                        <option value="off">Off</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Color Mode</label>
+                                    <select id="color-mode" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-neon-blue focus:outline-none focus:ring-2 focus:ring-neon-blue/20" style="pointer-events: auto;">
+                                        <option value="rainbow" selected>Rainbow</option>
+                                        <option value="ocean">Ocean Blue</option>
+                                        <option value="fire">Fire</option>
+                                        <option value="neon">Neon</option>
+                                        <option value="pastel">Pastel</option>
+                                        <option value="monochrome">Monochrome</option>
+                                        <option value="galaxy">Galaxy</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Effect Intensity: <span id="intensity-value">1.0x</span></label>
+                                    <input type="range" id="effect-intensity" min="0.1" max="5.0" step="0.1" value="1.0" class="interactive w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider" style="pointer-events: auto;">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Fluid Speed: <span id="speed-value">1.0x</span></label>
+                                    <input type="range" id="fluid-speed" min="0.1" max="3.0" step="0.1" value="1.0" class="interactive w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider" style="pointer-events: auto;">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Splat Size: <span id="size-value">0.25</span></label>
+                                    <input type="range" id="splat-size" min="0.05" max="1.0" step="0.05" value="0.25" class="interactive w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider" style="pointer-events: auto;">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Turbulence: <span id="turbulence-value">30</span></label>
+                                    <input type="range" id="turbulence" min="5" max="100" step="5" value="30" class="interactive w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider" style="pointer-events: auto;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Controls -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4 text-neon-purple">Interactive Controls</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Drag Mode</label>
+                                    <select id="drag-mode" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-neon-purple focus:outline-none focus:ring-2 focus:ring-neon-purple/20" style="pointer-events: auto;">
+                                        <option value="continuous" selected>Continuous</option>
+                                        <option value="burst">Burst</option>
+                                        <option value="trail">Trail</option>
+                                        <option value="spiral">Spiral</option>
+                                        <option value="wave">Wave</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Scroll Pattern</label>
+                                    <select id="scroll-pattern" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-neon-purple focus:outline-none focus:ring-2 focus:ring-neon-purple/20" style="pointer-events: auto;">
+                                        <option value="linear" selected>Linear</option>
+                                        <option value="wave">Wave</option>
+                                        <option value="spiral">Spiral</option>
+                                        <option value="random">Random Burst</option>
+                                        <option value="circle">Circle</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex flex-wrap gap-3">
+                                    <label class="interactive flex items-center" style="pointer-events: auto;">
+                                        <input type="checkbox" id="mouse-follow" class="interactive mr-2 accent-neon-blue" style="pointer-events: auto;">
+                                        <span class="text-sm">Mouse Follow</span>
+                                    </label>
+                                    <label class="interactive flex items-center" style="pointer-events: auto;">
+                                        <input type="checkbox" id="bloom-effect" checked class="interactive mr-2 accent-neon-purple" style="pointer-events: auto;">
+                                        <span class="text-sm">Bloom Effect</span>
+                                    </label>
+                                    <label class="interactive flex items-center" style="pointer-events: auto;">
+                                        <input type="checkbox" id="particle-mode" class="interactive mr-2 accent-neon-pink" style="pointer-events: auto;">
+                                        <span class="text-sm">Particle Mode</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4 text-neon-pink">Action Controls</h3>
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button id="create-splat" class="interactive action-button create text-white" style="pointer-events: auto;">
+                                        <i class="fas fa-plus"></i>Create Splat
+                                    </button>
+                                    <button id="clear-fluid" class="interactive action-button clear text-white" style="pointer-events: auto;">
+                                        <i class="fas fa-broom"></i>Clear All
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button id="random-splats" class="interactive action-button random text-white" style="pointer-events: auto;">
+                                        <i class="fas fa-random"></i>Random Splats
+                                    </button>
+                                    <button id="auto-splats" class="interactive action-button auto text-white" style="pointer-events: auto;">
+                                        <i class="fas fa-play"></i>Auto Splats
+                                    </button>
+                                </div>
+
+                                <div class="mt-6">
+                                    <button id="reset-scroll" class="interactive action-button w-full text-white" style="pointer-events: auto; border-color: rgba(255, 107, 107, 0.3);">
+                                        <i class="fas fa-refresh"></i>Reset Scroll Velocity
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Splat Speed: <span id="splat-timing-value">2000</span>ms</label>
+                                    <input type="range" id="splat-timing" min="1450" max="3200" step="50" value="2000" class="interactive w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider" style="pointer-events: auto;">
+                                    <div class="flex justify-between text-xs text-gray-400 mt-1">
+                                        <span>Fast (1450ms)</span>
+                                        <span>Random: <span id="random-timing-display">2000ms</span></span>
+                                        <span>Auto: <span id="auto-timing-display">4000ms</span></span>
+                                        <span>Slow (3200ms)</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium mb-2 text-gray-200">Pattern Generator</label>
+                                    <select id="pattern-generator" class="interactive w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white focus:border-neon-pink focus:outline-none focus:ring-2 focus:ring-neon-pink/20" style="pointer-events: auto;">
+                                        <option value="">Select Pattern</option>
+                                        <option value="circle">Circle</option>
+                                        <option value="heart">Heart</option>
+                                        <option value="star">Star</option>
+                                        <option value="spiral">Spiral</option>
+                                        <option value="wave">Wave</option>
+                                        <option value="infinity">Infinity</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <label class="text-sm font-medium">Mobile Touch Response</label>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="mobile-touch" checked class="sr-only peer">
+                                        <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-neon-blue"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Save Actions -->
+            <section id="save-actions">
+                <div class="glassmorphism rounded-2xl p-6 backdrop-blur-xl border border-white border-opacity-10 shadow-xl">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-center sm:text-left">
+                            <h3 class="font-semibold">Ready to publish changes?</h3>
+                            <p class="text-sm text-gray-400">Changes will be live immediately</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <button class="glassmorphism text-white font-medium py-3 px-6 rounded-full hover:bg-white hover:bg-opacity-10 transition duration-300 border border-white border-opacity-20">
+                                Save Draft
+                            </button>
+                            <button class="neon-button bg-neon-blue text-dark-blue font-bold py-3 px-8 rounded-full hover:bg-opacity-90 transition duration-300">
+                                Publish Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Hide dat.GUI controls (we have our own SuperAdmin controls) -->
+    <style>
+        /* Hide dat.GUI controls completely */
+        .dg.ac {
+            display: none !important;
+        }
+        .dg {
+            display: none !important;
+        }
+    </style>
+
+    <script>
+        // Force hide dat.GUI controls after page loads
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const guiElements = document.querySelectorAll('.dg');
+                guiElements.forEach(el => {
+                    el.style.display = 'none';
+                    el.style.visibility = 'hidden';
+                });
+                console.log('🚫 dat.GUI controls hidden - using SuperAdmin controls instead');
+            }, 1000);
+        });
+    </script>
+
+    <!-- WebGL Fluid Background Script -->
+    <script src="WebGL-Fluid-Simulation/script.js"></script>
+
+    <!-- SuperAdmin JavaScript -->
+    <script>
+        // Global WebGL Settings Manager
+        class GlobalWebGLManager {
+            constructor() {
+                this.settings = this.loadSettings();
+                this.webglReady = false;
+                this.autoSplatsInterval = null;
+                this.randomSplatsInterval = null;
+                this.scrollResetTimeout = null;
+                this.init();
+            }
+
+            loadSettings() {
+                const saved = localStorage.getItem('lufyFluidSettings');
+                return saved ? JSON.parse(saved) : {
+                    enabled: true,
+                    style: 'smooth',
+                    scrollStyle: 'gentle',
+                    colorMode: 'rainbow',
+                    intensity: 1.0,
+                    speed: 1.0,
+                    splatSize: 0.25,
+                    turbulence: 30,
+                    dragMode: 'continuous',
+                    scrollPattern: 'linear',
+                    mouseFollow: false,
+                    bloomEffect: true,
+                    particleMode: false,
+                    mobileTouch: true,
+                    splatTiming: 2000
+                };
+            }
+
+            saveSettings() {
+                try {
+                    localStorage.setItem('lufyFluidSettings', JSON.stringify(this.settings));
+                    // Trigger storage event for other pages
+                    window.dispatchEvent(new StorageEvent('storage', {
+                        key: 'lufyFluidSettings',
+                        newValue: JSON.stringify(this.settings)
+                    }));
+                    // Apply to current WebGL instance
+                    this.applyToWebGL();
+                    console.log('🌐 Global WebGL settings saved and applied');
+                } catch (error) {
+                    console.error('❌ Failed to save WebGL settings:', error);
+                }
+            }
+
+            init() {
+                this.setupControls();
+                this.loadControlValues();
+                this.waitForWebGL();
+                this.setupCleanup();
+                this.initSectionManagement();
+                this.initCollapsibleSections();
+                console.log('🎮 Global WebGL Manager initialized');
+            }
+
+            waitForWebGL() {
+                const checkWebGL = () => {
+                    if (typeof config !== 'undefined' && typeof splatStack !== 'undefined') {
+                        this.webglReady = true;
+                        this.applyToWebGL();
+                        console.log('✅ WebGL ready - applying settings');
+                    } else {
+                        setTimeout(checkWebGL, 100);
+                    }
+                };
+                checkWebGL();
+            }
+
+            setupCleanup() {
+                window.addEventListener('beforeunload', () => {
+                    this.cleanup();
+                });
+            }
+
+            cleanup() {
+                if (this.autoSplatsInterval) {
+                    clearInterval(this.autoSplatsInterval);
+                }
+                if (this.randomSplatsInterval) {
+                    clearInterval(this.randomSplatsInterval);
+                }
+                if (this.scrollResetTimeout) {
+                    clearTimeout(this.scrollResetTimeout);
+                }
+            }
+
+            setupControls() {
+                // Animation Style
+                this.addControlListener('animation-style', 'change', (e) => {
+                    this.settings.style = e.target.value;
+                    this.applyAnimationStyle(e.target.value);
+                    this.saveSettings();
+                });
+
+                // Scroll Style
+                this.addControlListener('scroll-style', 'change', (e) => {
+                    this.settings.scrollStyle = e.target.value;
+                    this.applyScrollStyle(e.target.value);
+                    this.saveSettings();
+                });
+
+                // Color Mode
+                this.addControlListener('color-mode', 'change', (e) => {
+                    this.settings.colorMode = e.target.value;
+                    this.applyColorMode(e.target.value);
+                    this.saveSettings();
+                });
+
+                // Drag Mode
+                this.addControlListener('drag-mode', 'change', (e) => {
+                    this.settings.dragMode = e.target.value;
+                    this.saveSettings();
+                });
+
+                // Scroll Pattern
+                this.addControlListener('scroll-pattern', 'change', (e) => {
+                    this.settings.scrollPattern = e.target.value;
+                    this.saveSettings();
+                });
+
+                // Pattern Generator
+                this.addControlListener('pattern-generator', 'change', (e) => {
+                    if (e.target.value) {
+                        this.generatePattern(e.target.value);
+                        e.target.value = ''; // Reset selection
+                    }
+                });
+
+                // Sliders with validation
+                this.addSliderControl('effect-intensity', 'intensity-value', 'intensity', (v) => v.toFixed(1) + 'x', 0.1, 5.0);
+                this.addSliderControl('fluid-speed', 'speed-value', 'speed', (v) => v.toFixed(1) + 'x', 0.1, 3.0);
+                this.addSliderControl('splat-size', 'size-value', 'splatSize', (v) => v.toFixed(2), 0.05, 1.0);
+                this.addSliderControl('turbulence', 'turbulence-value', 'turbulence', (v) => v.toString(), 5, 100);
+                this.addSliderControl('splat-timing', 'splat-timing-value', 'splatTiming', (v) => v + 'ms', 1450, 3200);
+
+                // Checkboxes
+                this.addCheckboxControl('fluid-enabled', 'enabled', (checked) => this.toggleWebGL(checked));
+                this.addCheckboxControl('mouse-follow', 'mouseFollow');
+                this.addCheckboxControl('bloom-effect', 'bloomEffect');
+                this.addCheckboxControl('particle-mode', 'particleMode');
+                this.addCheckboxControl('mobile-touch', 'mobileTouch');
+
+                // Action Buttons
+                this.addControlListener('create-splat', 'click', () => this.createSplat());
+                this.addControlListener('clear-fluid', 'click', () => this.clearFluid());
+                this.addControlListener('random-splats', 'click', () => this.toggleRandomSplats());
+                this.addControlListener('auto-splats', 'click', () => this.toggleAutoSplats());
+                this.addControlListener('reset-scroll', 'click', () => this.resetScrollVelocity());
+            }
+
+            addControlListener(id, event, handler) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener(event, handler);
+                } else {
+                    console.warn(`⚠️ Control element not found: ${id}`);
+                }
+            }
+
+            addSliderControl(sliderId, displayId, settingKey, formatter, min, max) {
+                this.addControlListener(sliderId, 'input', (e) => {
+                    let value = parseFloat(e.target.value);
+                    value = Math.max(min, Math.min(max, value)); // Clamp value
+
+                    const displayElement = document.getElementById(displayId);
+                    if (displayElement) {
+                        displayElement.textContent = formatter(value);
+                        // Add visual feedback
+                        displayElement.style.color = '#00d4ff';
+                        displayElement.style.textShadow = '0 0 10px rgba(0, 212, 255, 0.5)';
+                        setTimeout(() => {
+                            displayElement.style.color = '';
+                            displayElement.style.textShadow = '';
+                        }, 300);
+                    }
+
+                    this.settings[settingKey] = value;
+
+                    // Special handling for splat timing - restart intervals if they're running
+                    if (settingKey === 'splatTiming') {
+                        this.updateSplatTimings();
+                    }
+
+                    this.saveSettings();
+
+                    // Show real-time feedback
+                    this.showFeedback(`${settingKey} updated to ${formatter(value)}`);
+                });
+            }
+
+            updateSplatTimings() {
+                // Update timing displays
+                const randomDisplay = document.getElementById('random-timing-display');
+                const autoDisplay = document.getElementById('auto-timing-display');
+
+                if (randomDisplay) {
+                    randomDisplay.textContent = `${this.settings.splatTiming}ms`;
+                }
+                if (autoDisplay) {
+                    autoDisplay.textContent = `${this.settings.splatTiming * 2}ms`;
+                }
+
+                // Restart random splats with new timing if it's running
+                if (this.randomSplatsInterval) {
+                    clearInterval(this.randomSplatsInterval);
+                    this.randomSplatsInterval = setInterval(() => {
+                        this.createSplat();
+                    }, this.settings.splatTiming);
+                    console.log(`🎲 Random splats timing updated to ${this.settings.splatTiming}ms`);
+                }
+
+                // Restart auto splats with new timing if it's running
+                if (this.autoSplatsInterval) {
+                    clearInterval(this.autoSplatsInterval);
+                    this.autoSplatsInterval = setInterval(() => {
+                        this.createSplat();
+                    }, this.settings.splatTiming * 2);
+                    console.log(`🤖 Auto splats timing updated to ${this.settings.splatTiming * 2}ms`);
+                }
+            }
+
+            showFeedback(message) {
+                // Create or update feedback element
+                let feedback = document.getElementById('webgl-feedback');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.id = 'webgl-feedback';
+                    feedback.style.cssText = `
+                        position: fixed;
+                        top: 80px;
+                        right: 20px;
+                        background: rgba(0, 212, 255, 0.1);
+                        border: 1px solid rgba(0, 212, 255, 0.3);
+                        border-radius: 8px;
+                        padding: 8px 12px;
+                        color: #00d4ff;
+                        font-size: 0.8em;
+                        z-index: 1001;
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                        backdrop-filter: blur(10px);
+                    `;
+                    document.body.appendChild(feedback);
+                }
+
+                feedback.textContent = message;
+                feedback.style.opacity = '1';
+
+                clearTimeout(this.feedbackTimeout);
+                this.feedbackTimeout = setTimeout(() => {
+                    feedback.style.opacity = '0';
+                }, 2000);
+            }
+
+            addCheckboxControl(checkboxId, settingKey, callback = null) {
+                this.addControlListener(checkboxId, 'change', (e) => {
+                    this.settings[settingKey] = e.target.checked;
+                    if (callback) callback(e.target.checked);
+                    this.saveSettings();
+                });
+            }
+
+            loadControlValues() {
+                try {
+                    // Load saved values into controls with validation
+                    this.setControlValue('animation-style', this.settings.style);
+                    this.setControlValue('scroll-style', this.settings.scrollStyle);
+                    this.setControlValue('color-mode', this.settings.colorMode);
+                    this.setControlValue('drag-mode', this.settings.dragMode);
+                    this.setControlValue('scroll-pattern', this.settings.scrollPattern);
+
+                    this.setControlValue('effect-intensity', this.settings.intensity);
+                    this.setControlValue('fluid-speed', this.settings.speed);
+                    this.setControlValue('splat-size', this.settings.splatSize);
+                    this.setControlValue('turbulence', this.settings.turbulence);
+                    this.setControlValue('splat-timing', this.settings.splatTiming);
+
+                    this.setControlValue('fluid-enabled', this.settings.enabled, 'checked');
+                    this.setControlValue('mouse-follow', this.settings.mouseFollow, 'checked');
+                    this.setControlValue('bloom-effect', this.settings.bloomEffect, 'checked');
+                    this.setControlValue('particle-mode', this.settings.particleMode, 'checked');
+                    this.setControlValue('mobile-touch', this.settings.mobileTouch, 'checked');
+
+                    // Update display values
+                    this.updateDisplayValue('intensity-value', this.settings.intensity.toFixed(1) + 'x');
+                    this.updateDisplayValue('speed-value', this.settings.speed.toFixed(1) + 'x');
+                    this.updateDisplayValue('size-value', this.settings.splatSize.toFixed(2));
+                    this.updateDisplayValue('turbulence-value', this.settings.turbulence);
+                    this.updateDisplayValue('splat-timing-value', this.settings.splatTiming + 'ms');
+
+                    // Update timing displays
+                    this.updateDisplayValue('random-timing-display', this.settings.splatTiming + 'ms');
+                    this.updateDisplayValue('auto-timing-display', (this.settings.splatTiming * 2) + 'ms');
+                } catch (error) {
+                    console.error('❌ Failed to load control values:', error);
+                }
+            }
+
+            setControlValue(id, value, property = 'value') {
+                const element = document.getElementById(id);
+                if (element) {
+                    element[property] = value;
+                } else {
+                    console.warn(`⚠️ Control element not found: ${id}`);
+                }
+            }
+
+            updateDisplayValue(id, value) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = value;
+                } else {
+                    console.warn(`⚠️ Display element not found: ${id}`);
+                }
+            }
+
+            toggleWebGL(enabled) {
+                const canvas = document.getElementById('webgl-canvas');
+                if (canvas) {
+                    canvas.style.display = enabled ? 'block' : 'none';
+                    if (enabled) {
+                        this.resetScrollVelocity();
+                    }
+                }
+            }
+
+            resetScrollVelocity() {
+                // Reset scroll velocity to prevent freezing
+                if (typeof window.resetScrollVelocity === 'function') {
+                    window.resetScrollVelocity();
+                }
+
+                // Also reset local variables
+                if (typeof scrollVelocity !== 'undefined') {
+                    window.scrollVelocity = 0;
+                }
+                if (typeof lastScrollY !== 'undefined') {
+                    window.lastScrollY = window.scrollY;
+                }
+                if (this.scrollResetTimeout) {
+                    clearTimeout(this.scrollResetTimeout);
+                }
+
+                // Visual feedback
+                const button = document.getElementById('reset-scroll');
+                if (button) {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-check"></i>Reset Complete';
+                    button.classList.add('active');
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.classList.remove('active');
+                    }, 1500);
+                }
+
+                console.log('🔄 Scroll velocity reset from SuperAdmin');
+            }
+
+            createSplat() {
+                if (!this.webglReady) {
+                    console.log('⚠️ WebGL not ready for splat creation');
+                    return;
+                }
+
+                try {
+                    if (typeof splatStack !== 'undefined') {
+                        const intensity = Math.floor(Math.random() * 15) + 5;
+                        splatStack.push(intensity);
+
+                        // Visual feedback
+                        const button = document.getElementById('create-splat');
+                        if (button) {
+                            button.classList.add('active');
+                            setTimeout(() => button.classList.remove('active'), 200);
+                        }
+
+                        console.log('🎨 Manual splat created from SuperAdmin');
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to create splat:', error);
+                }
+            }
+
+            clearFluid() {
+                if (!this.webglReady) {
+                    console.log('⚠️ WebGL not ready for clearing');
+                    return;
+                }
+
+                try {
+                    if (typeof config !== 'undefined') {
+                        const originalDensity = config.DENSITY_DISSIPATION;
+                        const originalVelocity = config.VELOCITY_DISSIPATION;
+
+                        config.DENSITY_DISSIPATION = 0.99;
+                        config.VELOCITY_DISSIPATION = 0.8;
+
+                        // Visual feedback
+                        const button = document.getElementById('clear-fluid');
+                        if (button) {
+                            button.classList.add('active');
+                            setTimeout(() => button.classList.remove('active'), 500);
+                        }
+
+                        setTimeout(() => {
+                            config.DENSITY_DISSIPATION = originalDensity;
+                            config.VELOCITY_DISSIPATION = originalVelocity;
+                        }, 200);
+
+                        this.resetScrollVelocity();
+                        console.log('🧹 Fluid cleared from SuperAdmin');
+                    }
+                } catch (error) {
+                    console.error('❌ Failed to clear fluid:', error);
+                }
+            }
+
+            toggleRandomSplats() {
+                const button = document.getElementById('random-splats');
+                if (!button) return;
+
+                if (!this.randomSplatsInterval) {
+                    this.randomSplatsInterval = setInterval(() => {
+                        this.createSplat();
+                    }, this.settings.splatTiming);
+                    button.innerHTML = '<i class="fas fa-stop"></i>Stop Random';
+                    button.classList.add('active');
+                    console.log('🎲 Random splats started from SuperAdmin');
+                } else {
+                    clearInterval(this.randomSplatsInterval);
+                    this.randomSplatsInterval = null;
+                    button.innerHTML = '<i class="fas fa-random"></i>Random Splats';
+                    button.classList.remove('active');
+                    console.log('🛑 Random splats stopped from SuperAdmin');
+                }
+            }
+
+            toggleAutoSplats() {
+                const button = document.getElementById('auto-splats');
+                if (!button) return;
+
+                if (!this.autoSplatsInterval) {
+                    this.autoSplatsInterval = setInterval(() => {
+                        this.createSplat();
+                    }, this.settings.splatTiming * 2);
+                    button.innerHTML = '<i class="fas fa-pause"></i>Pause Auto';
+                    button.classList.add('active');
+                    console.log('🤖 Auto splats started from SuperAdmin');
+                } else {
+                    clearInterval(this.autoSplatsInterval);
+                    this.autoSplatsInterval = null;
+                    button.innerHTML = '<i class="fas fa-play"></i>Auto Splats';
+                    button.classList.remove('active');
+                    console.log('⏸️ Auto splats stopped from SuperAdmin');
+                }
+            }
+
+            // Apply settings to WebGL config
+            applyToWebGL() {
+                if (!this.webglReady || typeof config === 'undefined') {
+                    console.log('⚠️ WebGL config not available yet');
+                    return;
+                }
+
+                try {
+                    // Apply intensity (affects splat force and overall energy)
+                    config.SPLAT_FORCE = Math.max(1000, 6000 * this.settings.intensity);
+
+                    // Apply speed (affects multiple speed-related parameters)
+                    config.COLOR_UPDATE_SPEED = Math.max(1, 10 * this.settings.speed);
+
+                    // Speed also affects velocity and density dissipation for more noticeable effects
+                    const speedMultiplier = this.settings.speed;
+                    config.VELOCITY_DISSIPATION = Math.max(0.01, 0.2 / speedMultiplier);
+                    config.DENSITY_DISSIPATION = Math.max(0.8, 1.0 - (speedMultiplier - 1) * 0.1);
+
+                    // Apply splat size
+                    config.SPLAT_RADIUS = Math.max(0.05, Math.min(1.0, this.settings.splatSize));
+
+                    // Apply turbulence
+                    config.CURL = Math.max(5, Math.min(100, this.settings.turbulence));
+
+                    // Apply bloom effect
+                    config.BLOOM = this.settings.bloomEffect;
+                    if (this.settings.bloomEffect) {
+                        config.BLOOM_INTENSITY = Math.max(0.1, 0.8 * this.settings.intensity);
+                        config.BLOOM_THRESHOLD = Math.max(0.1, 0.6 / this.settings.intensity);
+                    }
+
+                    // Apply particle mode effects
+                    if (this.settings.particleMode) {
+                        config.SPLAT_RADIUS *= 0.5; // Smaller splats for particle effect
+                        config.DENSITY_DISSIPATION *= 0.95; // Faster dissipation
+                    }
+
+                    // Apply other settings
+                    config.SHADING = true;
+                    config.COLORFUL = this.settings.colorMode !== 'monochrome';
+                    config.TRANSPARENT = false;
+
+                    // Apply pressure based on intensity for more dynamic effects
+                    config.PRESSURE = Math.max(0.1, 0.8 * this.settings.intensity);
+
+                    console.log('🔧 WebGL settings applied from SuperAdmin', {
+                        intensity: this.settings.intensity,
+                        speed: this.settings.speed,
+                        splatForce: config.SPLAT_FORCE,
+                        colorUpdateSpeed: config.COLOR_UPDATE_SPEED,
+                        velocityDissipation: config.VELOCITY_DISSIPATION
+                    });
+                } catch (error) {
+                    console.error('❌ Failed to apply WebGL settings:', error);
+                }
+            }
+
+            // Animation style implementations
+            applyAnimationStyle(style) {
+                if (!this.webglReady) return;
+
+                const styles = {
+                    'smooth': { PRESSURE: 0.8, VELOCITY_DISSIPATION: 0.2, DENSITY_DISSIPATION: 1 },
+                    'organic': { PRESSURE: 0.6, VELOCITY_DISSIPATION: 0.15, DENSITY_DISSIPATION: 0.98 },
+                    'energetic': { PRESSURE: 1.2, VELOCITY_DISSIPATION: 0.1, DENSITY_DISSIPATION: 0.95 },
+                    'minimal': { PRESSURE: 0.4, VELOCITY_DISSIPATION: 0.3, DENSITY_DISSIPATION: 1 },
+                    'explosive': { PRESSURE: 1.5, VELOCITY_DISSIPATION: 0.05, DENSITY_DISSIPATION: 0.9 },
+                    'dreamy': { PRESSURE: 0.5, VELOCITY_DISSIPATION: 0.25, DENSITY_DISSIPATION: 0.99 },
+                    'chaotic': { PRESSURE: 1.8, VELOCITY_DISSIPATION: 0.02, DENSITY_DISSIPATION: 0.85 }
+                };
+
+                const styleConfig = styles[style] || styles['smooth'];
+                Object.assign(config, styleConfig);
+                console.log(`🎨 Applied animation style: ${style}`);
+            }
+
+            // Scroll style implementations
+            applyScrollStyle(style) {
+                // This affects the scroll handlers in the WebGL script
+                console.log(`📜 Applied scroll style: ${style}`);
+            }
+
+            // Color mode implementations
+            applyColorMode(mode) {
+                if (!this.webglReady) return;
+
+                const modes = {
+                    'rainbow': { COLORFUL: true },
+                    'ocean': { COLORFUL: true },
+                    'fire': { COLORFUL: true },
+                    'neon': { COLORFUL: true },
+                    'pastel': { COLORFUL: true },
+                    'monochrome': { COLORFUL: false },
+                    'galaxy': { COLORFUL: true }
+                };
+
+                const modeConfig = modes[mode] || modes['rainbow'];
+                Object.assign(config, modeConfig);
+                console.log(`🌈 Applied color mode: ${mode}`);
+            }
+
+            // Pattern generators
+            generatePattern(pattern) {
+                if (!this.webglReady) {
+                    console.log('⚠️ WebGL not ready for pattern generation');
+                    return;
+                }
+
+                const patterns = {
+                    'circle': () => this.generateCirclePattern(),
+                    'heart': () => this.generateHeartPattern(),
+                    'star': () => this.generateStarPattern(),
+                    'spiral': () => this.generateSpiralPattern(),
+                    'wave': () => this.generateWavePattern(),
+                    'infinity': () => this.generateInfinityPattern()
+                };
+
+                const generator = patterns[pattern];
+                if (generator) {
+                    generator();
+                    console.log(`✨ Generated pattern: ${pattern}`);
+                } else {
+                    console.warn(`⚠️ Unknown pattern: ${pattern}`);
+                }
+            }
+
+            generateCirclePattern() {
+                const points = 16;
+                const radius = 0.3;
+                const centerX = 0.5;
+                const centerY = 0.5;
+
+                for (let i = 0; i < points; i++) {
+                    const angle = (i / points) * Math.PI * 2;
+                    const x = centerX + Math.cos(angle) * radius;
+                    const y = centerY + Math.sin(angle) * radius;
+
+                    setTimeout(() => {
+                        if (typeof splat !== 'undefined') {
+                            splat(x, y, 0, 0, [Math.random() * 255, Math.random() * 255, Math.random() * 255]);
+                        }
+                    }, i * 50);
+                }
+            }
+
+            generateHeartPattern() {
+                const points = 20;
+                for (let i = 0; i < points; i++) {
+                    const t = (i / points) * Math.PI * 2;
+                    const x = 0.5 + 0.15 * (16 * Math.pow(Math.sin(t), 3)) / 16;
+                    const y = 0.4 + 0.15 * (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) / 16;
+
+                    setTimeout(() => {
+                        if (typeof splat !== 'undefined') {
+                            splat(x, y, 0, 0, [255, 100, 150]);
+                        }
+                    }, i * 75);
+                }
+            }
+
+            generateStarPattern() {
+                const points = 10;
+                const outerRadius = 0.25;
+                const innerRadius = 0.1;
+                const centerX = 0.5;
+                const centerY = 0.5;
+
+                for (let i = 0; i < points; i++) {
+                    const angle = (i / points) * Math.PI * 2;
+                    const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                    const x = centerX + Math.cos(angle) * radius;
+                    const y = centerY + Math.sin(angle) * radius;
+
+                    setTimeout(() => {
+                        if (typeof splat !== 'undefined') {
+                            splat(x, y, 0, 0, [255, 255, 100]);
+                        }
+                    }, i * 60);
+                }
+            }
+
+            generateSpiralPattern() {
+                const points = 30;
+                const maxRadius = 0.3;
+                const centerX = 0.5;
+                const centerY = 0.5;
+
+                for (let i = 0; i < points; i++) {
+                    const t = (i / points) * Math.PI * 4;
+                    const radius = (i / points) * maxRadius;
+                    const x = centerX + Math.cos(t) * radius;
+                    const y = centerY + Math.sin(t) * radius;
+
+                    setTimeout(() => {
+                        if (typeof splat !== 'undefined') {
+                            splat(x, y, 0, 0, [100, 255, 255]);
+                        }
+                    }, i * 40);
+                }
+            }
+
+            generateWavePattern() {
+                const points = 20;
+                for (let i = 0; i < points; i++) {
+                    const x = i / (points - 1);
+                    const y = 0.5 + 0.2 * Math.sin(x * Math.PI * 4);
+
+                    setTimeout(() => {
+                        if (typeof splat !== 'undefined') {
+                            splat(x, y, 0, 0, [255, 150, 255]);
+                        }
+                    }, i * 50);
+                }
+            }
+
+            generateInfinityPattern() {
+                const points = 24;
+                const scale = 0.2;
+                const centerX = 0.5;
+                const centerY = 0.5;
+
+                for (let i = 0; i < points; i++) {
+                    const t = (i / points) * Math.PI * 2;
+                    const x = centerX + scale * Math.cos(t) / (1 + Math.pow(Math.sin(t), 2));
+                    const y = centerY + scale * Math.sin(t) * Math.cos(t) / (1 + Math.pow(Math.sin(t), 2));
+
+                    setTimeout(() => {
+                        if (typeof splat !== 'undefined') {
+                            splat(x, y, 0, 0, [150, 255, 150]);
+                        }
+                    }, i * 60);
+                }
+            }
+
+            // Section Management System
+            initSectionManagement() {
+                this.sections = this.loadSections();
+                this.setupSectionControls();
+                this.initDragAndDrop();
+                this.updateSectionOrder();
+                console.log('📋 Section Management initialized');
+            }
+
+            loadSections() {
+                const saved = localStorage.getItem('lufySections');
+                return saved ? JSON.parse(saved) : {
+                    'hero': {
+                        enabled: true,
+                        order: 0,
+                        required: true,
+                        title: 'Your Music Empire Starts Here',
+                        subtitle: 'The all-in-one platform where artists and producers build their branded digital presence, sell music & merch, and connect with fans—all under one roof',
+                        buttonText: 'Start Building',
+                        buttonLink: '#signup',
+                        backgroundType: 'gradient',
+                        textAlign: 'center'
+                    },
+                    'social-proof': {
+                        enabled: true,
+                        order: 1,
+                        required: false,
+                        title: 'Trusted by 10,000+ Artists',
+                        subtitle: 'Join the community of successful musicians',
+                        showStats: true,
+                        stats: {
+                            artists: '10,000+',
+                            revenue: '$2M+',
+                            countries: '50+'
+                        },
+                        showLogos: true,
+                        logos: ['spotify', 'apple-music', 'soundcloud', 'bandcamp']
+                    },
+                    'features': {
+                        enabled: true,
+                        order: 2,
+                        required: false,
+                        title: 'Everything You Need to Succeed',
+                        subtitle: 'Powerful tools designed for modern musicians',
+                        layout: 'grid',
+                        features: [
+                            { icon: 'music', title: 'Music Distribution', description: 'Release to all major platforms' },
+                            { icon: 'store', title: 'Merch Store', description: 'Sell branded merchandise' },
+                            { icon: 'analytics', title: 'Analytics', description: 'Track your performance' },
+                            { icon: 'fans', title: 'Fan Engagement', description: 'Connect with your audience' }
+                        ]
+                    },
+                    'pricing': {
+                        enabled: false,
+                        order: 3,
+                        required: false,
+                        title: 'Choose Your Plan',
+                        subtitle: 'Start free, upgrade when you\'re ready',
+                        showAnnualDiscount: true,
+                        plans: [
+                            { name: 'Free', price: 0, features: ['Basic distribution', '1 release/month'] },
+                            { name: 'Pro', price: 19, features: ['Unlimited releases', 'Advanced analytics', 'Merch store'] },
+                            { name: 'Label', price: 49, features: ['Multi-artist management', 'White-label', 'Priority support'] }
+                        ]
+                    },
+                    'testimonials': {
+                        enabled: false,
+                        order: 4,
+                        required: false,
+                        title: 'What Artists Say',
+                        subtitle: 'Real stories from our community',
+                        layout: 'carousel',
+                        testimonials: [
+                            { name: 'Alex Rivera', role: 'Indie Artist', text: 'Lufy transformed my music career. The distribution is seamless!' },
+                            { name: 'Sarah Chen', role: 'Producer', text: 'The analytics help me understand my audience better.' },
+                            { name: 'Mike Johnson', role: 'Band Leader', text: 'Managing our band\'s presence has never been easier.' }
+                        ]
+                    }
+                };
+            }
+
+            saveSections() {
+                try {
+                    localStorage.setItem('lufySections', JSON.stringify(this.sections));
+                    console.log('💾 Section configuration saved');
+                } catch (error) {
+                    console.error('❌ Failed to save sections:', error);
+                }
+            }
+
+            setupSectionControls() {
+                // Toggle switches
+                document.querySelectorAll('.section-toggle').forEach(toggle => {
+                    toggle.addEventListener('change', (e) => {
+                        const sectionId = e.target.dataset.section;
+                        this.toggleSection(sectionId, e.target.checked);
+                    });
+                });
+
+                // Edit buttons
+                document.querySelectorAll('.edit-section-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const sectionId = e.target.closest('button').dataset.section;
+                        this.editSection(sectionId);
+                    });
+                });
+
+                // Add section button
+                this.addControlListener('add-section-btn', 'click', () => this.showAddSectionModal());
+
+                // Reset sections button
+                this.addControlListener('reset-sections-btn', 'click', () => this.resetSectionOrder());
+            }
+
+            toggleSection(sectionId, enabled) {
+                if (this.sections[sectionId]) {
+                    // Don't allow disabling required sections
+                    if (this.sections[sectionId].required && !enabled) {
+                        this.showFeedback(`${sectionId} is required and cannot be disabled`);
+                        // Reset the toggle
+                        const toggle = document.querySelector(`[data-section="${sectionId}"]`);
+                        if (toggle) toggle.checked = true;
+                        return;
+                    }
+
+                    this.sections[sectionId].enabled = enabled;
+                    this.updateSectionVisualState(sectionId, enabled);
+                    this.saveSections();
+                    this.showFeedback(`${sectionId} ${enabled ? 'enabled' : 'disabled'}`);
+                }
+            }
+
+            updateSectionVisualState(sectionId, enabled) {
+                const sectionElement = document.querySelector(`[data-section="${sectionId}"]`);
+                if (sectionElement) {
+                    const statusSpan = sectionElement.querySelector('.text-xs');
+                    if (statusSpan) {
+                        if (enabled) {
+                            statusSpan.textContent = sectionElement.querySelector('[data-section]').dataset.section === 'hero' ? 'Required' : 'Active';
+                            statusSpan.className = 'text-xs text-neon-blue bg-neon-blue bg-opacity-10 px-2 py-1 rounded';
+                            sectionElement.classList.remove('disabled');
+                        } else {
+                            statusSpan.textContent = 'Disabled';
+                            statusSpan.className = 'text-xs text-gray-500 bg-gray-800 px-2 py-1 rounded';
+                            sectionElement.classList.add('disabled');
+                        }
+                    }
+                }
+            }
+
+            editSection(sectionId) {
+                const sectionData = this.sections[sectionId];
+                if (!sectionData) return;
+
+                const modal = document.createElement('div');
+                modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4';
+                modal.innerHTML = this.generateEditModal(sectionId, sectionData);
+
+                document.body.appendChild(modal);
+                this.setupEditModalHandlers(modal, sectionId);
+            }
+
+            generateEditModal(sectionId, sectionData) {
+                const sectionName = sectionId.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+                let specificFields = '';
+
+                switch(sectionId) {
+                    case 'hero':
+                        specificFields = `
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Main Title</label>
+                                    <input type="text" id="hero-title" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.title || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Button Text</label>
+                                    <input type="text" id="hero-button-text" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.buttonText || ''}">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Subtitle</label>
+                                <textarea id="hero-subtitle" rows="3" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white resize-none">${sectionData.subtitle || ''}</textarea>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Button Link</label>
+                                    <input type="text" id="hero-button-link" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.buttonLink || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Text Alignment</label>
+                                    <select id="hero-text-align" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                        <option value="left" ${sectionData.textAlign === 'left' ? 'selected' : ''}>Left</option>
+                                        <option value="center" ${sectionData.textAlign === 'center' ? 'selected' : ''}>Center</option>
+                                        <option value="right" ${sectionData.textAlign === 'right' ? 'selected' : ''}>Right</option>
+                                    </select>
+                                </div>
+                            </div>
+                        `;
+                        break;
+
+                    case 'social-proof':
+                        specificFields = `
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Section Title</label>
+                                    <input type="text" id="social-title" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.title || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Subtitle</label>
+                                    <input type="text" id="social-subtitle" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.subtitle || ''}">
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="show-stats" ${sectionData.showStats ? 'checked' : ''} class="mr-3 accent-neon-blue">
+                                    <label class="text-sm font-medium">Show Statistics</label>
+                                </div>
+                                <div id="stats-section" class="grid md:grid-cols-3 gap-4 ${sectionData.showStats ? '' : 'opacity-50'}">
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Artists Count</label>
+                                        <input type="text" id="stats-artists" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.stats?.artists || ''}">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Revenue</label>
+                                        <input type="text" id="stats-revenue" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.stats?.revenue || ''}">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium mb-2">Countries</label>
+                                        <input type="text" id="stats-countries" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.stats?.countries || ''}">
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        break;
+
+                    case 'features':
+                        specificFields = `
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Section Title</label>
+                                    <input type="text" id="features-title" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.title || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Layout</label>
+                                    <select id="features-layout" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                        <option value="grid" ${sectionData.layout === 'grid' ? 'selected' : ''}>Grid</option>
+                                        <option value="list" ${sectionData.layout === 'list' ? 'selected' : ''}>List</option>
+                                        <option value="carousel" ${sectionData.layout === 'carousel' ? 'selected' : ''}>Carousel</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Subtitle</label>
+                                <input type="text" id="features-subtitle" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.subtitle || ''}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Features (${sectionData.features?.length || 0} items)</label>
+                                <div id="features-list" class="space-y-3 max-h-40 overflow-y-auto">
+                                    ${(sectionData.features || []).map((feature, index) => `
+                                        <div class="flex items-center space-x-3 p-3 bg-gray-800 rounded-lg">
+                                            <input type="text" placeholder="Icon" class="w-20 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm" value="${feature.icon || ''}">
+                                            <input type="text" placeholder="Title" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm" value="${feature.title || ''}">
+                                            <button class="text-red-400 hover:text-red-300" onclick="this.parentElement.remove()">×</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <button id="add-feature" class="mt-2 text-neon-blue hover:text-neon-purple text-sm">+ Add Feature</button>
+                            </div>
+                        `;
+                        break;
+
+                    case 'pricing':
+                        specificFields = `
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Section Title</label>
+                                    <input type="text" id="pricing-title" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.title || ''}">
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="show-annual-discount" ${sectionData.showAnnualDiscount ? 'checked' : ''} class="mr-3 accent-neon-blue">
+                                    <label class="text-sm font-medium">Show Annual Discount</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Subtitle</label>
+                                <input type="text" id="pricing-subtitle" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.subtitle || ''}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Pricing Plans (${sectionData.plans?.length || 0} plans)</label>
+                                <div id="plans-list" class="space-y-3 max-h-40 overflow-y-auto">
+                                    ${(sectionData.plans || []).map((plan, index) => `
+                                        <div class="flex items-center space-x-3 p-3 bg-gray-800 rounded-lg">
+                                            <input type="text" placeholder="Plan Name" class="w-24 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm" value="${plan.name || ''}">
+                                            <input type="number" placeholder="Price" class="w-20 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm" value="${plan.price || ''}">
+                                            <input type="text" placeholder="Features (comma separated)" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm" value="${plan.features?.join(', ') || ''}">
+                                            <button class="text-red-400 hover:text-red-300" onclick="this.parentElement.remove()">×</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <button id="add-plan" class="mt-2 text-neon-blue hover:text-neon-purple text-sm">+ Add Plan</button>
+                            </div>
+                        `;
+                        break;
+
+                    case 'testimonials':
+                        specificFields = `
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Section Title</label>
+                                    <input type="text" id="testimonials-title" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.title || ''}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Layout</label>
+                                    <select id="testimonials-layout" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white">
+                                        <option value="grid" ${sectionData.layout === 'grid' ? 'selected' : ''}>Grid</option>
+                                        <option value="carousel" ${sectionData.layout === 'carousel' ? 'selected' : ''}>Carousel</option>
+                                        <option value="masonry" ${sectionData.layout === 'masonry' ? 'selected' : ''}>Masonry</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Subtitle</label>
+                                <input type="text" id="testimonials-subtitle" class="w-full bg-gray-800 border border-gray-600 rounded-lg px-4 py-3 text-white" value="${sectionData.subtitle || ''}">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Testimonials (${sectionData.testimonials?.length || 0} items)</label>
+                                <div id="testimonials-list" class="space-y-3 max-h-40 overflow-y-auto">
+                                    ${(sectionData.testimonials || []).map((testimonial, index) => `
+                                        <div class="p-3 bg-gray-800 rounded-lg space-y-2">
+                                            <div class="flex space-x-3">
+                                                <input type="text" placeholder="Name" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm" value="${testimonial.name || ''}">
+                                                <input type="text" placeholder="Role" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm" value="${testimonial.role || ''}">
+                                                <button class="text-red-400 hover:text-red-300" onclick="this.parentElement.parentElement.remove()">×</button>
+                                            </div>
+                                            <textarea placeholder="Testimonial text" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm resize-none" rows="2">${testimonial.text || ''}</textarea>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <button id="add-testimonial" class="mt-2 text-neon-blue hover:text-neon-purple text-sm">+ Add Testimonial</button>
+                            </div>
+                        `;
+                        break;
+                }
+
+                return `
+                    <div class="glassmorphism rounded-2xl p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-white border-opacity-20">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-bold text-neon-blue">Edit ${sectionName} Section</h3>
+                            <button id="close-modal" class="text-gray-400 hover:text-white text-2xl">×</button>
+                        </div>
+
+                        <div class="space-y-6">
+                            ${specificFields}
+                        </div>
+
+                        <div class="flex justify-end space-x-3 mt-8 pt-6 border-t border-white border-opacity-10">
+                            <button id="cancel-edit" class="px-6 py-3 text-gray-400 hover:text-white transition rounded-lg">Cancel</button>
+                            <button id="save-edit" class="action-button px-6 py-3 text-white">Save Changes</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            initDragAndDrop() {
+                // Simple drag and drop implementation
+                const container = document.getElementById('sections-container');
+                if (!container) return;
+
+                let draggedElement = null;
+
+                container.addEventListener('dragstart', (e) => {
+                    if (e.target.closest('.section-item')) {
+                        draggedElement = e.target.closest('.section-item');
+                        draggedElement.classList.add('sortable-chosen');
+                        e.dataTransfer.effectAllowed = 'move';
+                    }
+                });
+
+                container.addEventListener('dragend', (e) => {
+                    if (draggedElement) {
+                        draggedElement.classList.remove('sortable-chosen', 'sortable-ghost');
+                        draggedElement = null;
+                        this.updateSectionOrderFromDOM();
+                    }
+                });
+
+                container.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+
+                container.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const dropTarget = e.target.closest('.section-item');
+                    if (dropTarget && draggedElement && dropTarget !== draggedElement) {
+                        const rect = dropTarget.getBoundingClientRect();
+                        const midpoint = rect.top + rect.height / 2;
+
+                        if (e.clientY < midpoint) {
+                            container.insertBefore(draggedElement, dropTarget);
+                        } else {
+                            container.insertBefore(draggedElement, dropTarget.nextSibling);
+                        }
+                    }
+                });
+
+                // Make section items draggable
+                container.querySelectorAll('.section-item').forEach(item => {
+                    item.draggable = true;
+                });
+            }
+
+            updateSectionOrderFromDOM() {
+                const container = document.getElementById('sections-container');
+                if (!container) return;
+
+                const items = container.querySelectorAll('.section-item');
+                items.forEach((item, index) => {
+                    const sectionId = item.dataset.section;
+                    if (this.sections[sectionId]) {
+                        this.sections[sectionId].order = index;
+                    }
+                });
+
+                this.saveSections();
+                this.updateSectionOrder();
+                this.showFeedback('Section order updated');
+            }
+
+            updateSectionOrder() {
+                const orderDisplay = document.getElementById('section-order-display');
+                if (orderDisplay) {
+                    const sortedSections = Object.entries(this.sections)
+                        .sort(([,a], [,b]) => a.order - b.order)
+                        .map(([id]) => id);
+                    orderDisplay.textContent = sortedSections.join(' → ');
+                }
+            }
+
+            resetSectionOrder() {
+                // Reset to default order
+                const defaultOrder = ['hero', 'social-proof', 'features', 'pricing', 'testimonials'];
+                defaultOrder.forEach((sectionId, index) => {
+                    if (this.sections[sectionId]) {
+                        this.sections[sectionId].order = index;
+                    }
+                });
+
+                // Reorder DOM elements
+                const container = document.getElementById('sections-container');
+                if (container) {
+                    defaultOrder.forEach(sectionId => {
+                        const element = container.querySelector(`[data-section="${sectionId}"]`);
+                        if (element) {
+                            container.appendChild(element);
+                        }
+                    });
+                }
+
+                this.saveSections();
+                this.updateSectionOrder();
+                this.showFeedback('Section order reset to default');
+            }
+
+            setupEditModalHandlers(modal, sectionId) {
+                // Close modal handlers
+                const closeModal = () => document.body.removeChild(modal);
+
+                modal.querySelector('#close-modal').addEventListener('click', closeModal);
+                modal.querySelector('#cancel-edit').addEventListener('click', closeModal);
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeModal();
+                });
+
+                // Save handler
+                modal.querySelector('#save-edit').addEventListener('click', () => {
+                    this.saveEditedSection(modal, sectionId);
+                    closeModal();
+                });
+
+                // Section-specific handlers
+                this.setupSectionSpecificHandlers(modal, sectionId);
+            }
+
+            setupSectionSpecificHandlers(modal, sectionId) {
+                switch(sectionId) {
+                    case 'social-proof':
+                        const showStatsCheckbox = modal.querySelector('#show-stats');
+                        const statsSection = modal.querySelector('#stats-section');
+                        showStatsCheckbox?.addEventListener('change', (e) => {
+                            statsSection.style.opacity = e.target.checked ? '1' : '0.5';
+                        });
+                        break;
+
+                    case 'features':
+                        modal.querySelector('#add-feature')?.addEventListener('click', () => {
+                            const featuresList = modal.querySelector('#features-list');
+                            const newFeature = document.createElement('div');
+                            newFeature.className = 'flex items-center space-x-3 p-3 bg-gray-800 rounded-lg';
+                            newFeature.innerHTML = `
+                                <input type="text" placeholder="Icon" class="w-20 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                                <input type="text" placeholder="Title" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                                <button class="text-red-400 hover:text-red-300" onclick="this.parentElement.remove()">×</button>
+                            `;
+                            featuresList.appendChild(newFeature);
+                        });
+                        break;
+
+                    case 'pricing':
+                        modal.querySelector('#add-plan')?.addEventListener('click', () => {
+                            const plansList = modal.querySelector('#plans-list');
+                            const newPlan = document.createElement('div');
+                            newPlan.className = 'flex items-center space-x-3 p-3 bg-gray-800 rounded-lg';
+                            newPlan.innerHTML = `
+                                <input type="text" placeholder="Plan Name" class="w-24 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                                <input type="number" placeholder="Price" class="w-20 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                                <input type="text" placeholder="Features (comma separated)" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                                <button class="text-red-400 hover:text-red-300" onclick="this.parentElement.remove()">×</button>
+                            `;
+                            plansList.appendChild(newPlan);
+                        });
+                        break;
+
+                    case 'testimonials':
+                        modal.querySelector('#add-testimonial')?.addEventListener('click', () => {
+                            const testimonialsList = modal.querySelector('#testimonials-list');
+                            const newTestimonial = document.createElement('div');
+                            newTestimonial.className = 'p-3 bg-gray-800 rounded-lg space-y-2';
+                            newTestimonial.innerHTML = `
+                                <div class="flex space-x-3">
+                                    <input type="text" placeholder="Name" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                                    <input type="text" placeholder="Role" class="flex-1 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                                    <button class="text-red-400 hover:text-red-300" onclick="this.parentElement.parentElement.remove()">×</button>
+                                </div>
+                                <textarea placeholder="Testimonial text" class="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1 text-white text-sm resize-none" rows="2"></textarea>
+                            `;
+                            testimonialsList.appendChild(newTestimonial);
+                        });
+                        break;
+                }
+            }
+
+            saveEditedSection(modal, sectionId) {
+                const sectionData = this.sections[sectionId];
+
+                try {
+                    switch(sectionId) {
+                        case 'hero':
+                            sectionData.title = modal.querySelector('#hero-title')?.value || '';
+                            sectionData.subtitle = modal.querySelector('#hero-subtitle')?.value || '';
+                            sectionData.buttonText = modal.querySelector('#hero-button-text')?.value || '';
+                            sectionData.buttonLink = modal.querySelector('#hero-button-link')?.value || '';
+                            sectionData.textAlign = modal.querySelector('#hero-text-align')?.value || 'center';
+                            break;
+
+                        case 'social-proof':
+                            sectionData.title = modal.querySelector('#social-title')?.value || '';
+                            sectionData.subtitle = modal.querySelector('#social-subtitle')?.value || '';
+                            sectionData.showStats = modal.querySelector('#show-stats')?.checked || false;
+                            sectionData.stats = {
+                                artists: modal.querySelector('#stats-artists')?.value || '',
+                                revenue: modal.querySelector('#stats-revenue')?.value || '',
+                                countries: modal.querySelector('#stats-countries')?.value || ''
+                            };
+                            break;
+
+                        case 'features':
+                            sectionData.title = modal.querySelector('#features-title')?.value || '';
+                            sectionData.subtitle = modal.querySelector('#features-subtitle')?.value || '';
+                            sectionData.layout = modal.querySelector('#features-layout')?.value || 'grid';
+
+                            // Collect features
+                            const featureElements = modal.querySelectorAll('#features-list > div');
+                            sectionData.features = Array.from(featureElements).map(el => ({
+                                icon: el.querySelector('input:nth-child(1)')?.value || '',
+                                title: el.querySelector('input:nth-child(2)')?.value || '',
+                                description: `Feature: ${el.querySelector('input:nth-child(2)')?.value || ''}`
+                            }));
+                            break;
+
+                        case 'pricing':
+                            sectionData.title = modal.querySelector('#pricing-title')?.value || '';
+                            sectionData.subtitle = modal.querySelector('#pricing-subtitle')?.value || '';
+                            sectionData.showAnnualDiscount = modal.querySelector('#show-annual-discount')?.checked || false;
+
+                            // Collect plans
+                            const planElements = modal.querySelectorAll('#plans-list > div');
+                            sectionData.plans = Array.from(planElements).map(el => ({
+                                name: el.querySelector('input:nth-child(1)')?.value || '',
+                                price: parseInt(el.querySelector('input:nth-child(2)')?.value) || 0,
+                                features: el.querySelector('input:nth-child(3)')?.value.split(',').map(f => f.trim()).filter(f => f)
+                            }));
+                            break;
+
+                        case 'testimonials':
+                            sectionData.title = modal.querySelector('#testimonials-title')?.value || '';
+                            sectionData.subtitle = modal.querySelector('#testimonials-subtitle')?.value || '';
+                            sectionData.layout = modal.querySelector('#testimonials-layout')?.value || 'carousel';
+
+                            // Collect testimonials
+                            const testimonialElements = modal.querySelectorAll('#testimonials-list > div');
+                            sectionData.testimonials = Array.from(testimonialElements).map(el => ({
+                                name: el.querySelector('input:nth-child(1)')?.value || '',
+                                role: el.querySelector('input:nth-child(2)')?.value || '',
+                                text: el.querySelector('textarea')?.value || ''
+                            }));
+                            break;
+                    }
+
+                    this.saveSections();
+                    this.showFeedback(`${sectionId} section updated successfully!`);
+                    console.log(`📝 ${sectionId} section saved:`, sectionData);
+
+                } catch (error) {
+                    console.error('❌ Failed to save section:', error);
+                    this.showFeedback(`Failed to save ${sectionId} section`);
+                }
+            }
+
+            showAddSectionModal() {
+                this.showFeedback('Add Section feature coming soon!');
+            }
+
+            // Collapsible Sections System
+            initCollapsibleSections() {
+                this.collapsibleState = this.loadCollapsibleState();
+                this.setupCollapsibleHandlers();
+                this.applyCollapsibleState();
+                console.log('📁 Collapsible sections initialized');
+            }
+
+            loadCollapsibleState() {
+                const saved = localStorage.getItem('lufyCollapsibleState');
+                return saved ? JSON.parse(saved) : {
+                    'hero-editor': true,  // Hero section expanded by default
+                    'section-manager': false  // Section manager collapsed by default
+                };
+            }
+
+            saveCollapsibleState() {
+                try {
+                    localStorage.setItem('lufyCollapsibleState', JSON.stringify(this.collapsibleState));
+                } catch (error) {
+                    console.error('❌ Failed to save collapsible state:', error);
+                }
+            }
+
+            setupCollapsibleHandlers() {
+                // Individual section headers
+                document.querySelectorAll('.collapsible-header').forEach(header => {
+                    header.addEventListener('click', (e) => {
+                        const sectionId = header.dataset.section;
+                        this.toggleCollapsibleSection(sectionId);
+                    });
+                });
+
+                // Expand all button
+                this.addControlListener('expand-all-sections', 'click', () => {
+                    this.expandAllSections();
+                });
+
+                // Collapse all button
+                this.addControlListener('collapse-all-sections', 'click', () => {
+                    this.collapseAllSections();
+                });
+            }
+
+            toggleCollapsibleSection(sectionId) {
+                const header = document.querySelector(`[data-section="${sectionId}"]`);
+                const content = document.getElementById(`${sectionId}-content`);
+                const statusSpan = header?.querySelector('.section-status');
+
+                if (!header || !content) return;
+
+                const isExpanded = this.collapsibleState[sectionId];
+                this.collapsibleState[sectionId] = !isExpanded;
+
+                if (this.collapsibleState[sectionId]) {
+                    // Expand
+                    header.classList.add('active');
+                    content.classList.add('active');
+                    if (statusSpan) {
+                        statusSpan.textContent = 'Expanded';
+                        statusSpan.className = 'section-status expanded';
+                    }
+                } else {
+                    // Collapse
+                    header.classList.remove('active');
+                    content.classList.remove('active');
+                    if (statusSpan) {
+                        statusSpan.textContent = 'Collapsed';
+                        statusSpan.className = 'section-status collapsed';
+                    }
+                }
+
+                this.saveCollapsibleState();
+                this.showFeedback(`${sectionId.replace('-', ' ')} ${this.collapsibleState[sectionId] ? 'expanded' : 'collapsed'}`);
+            }
+
+            applyCollapsibleState() {
+                Object.entries(this.collapsibleState).forEach(([sectionId, isExpanded]) => {
+                    const header = document.querySelector(`[data-section="${sectionId}"]`);
+                    const content = document.getElementById(`${sectionId}-content`);
+                    const statusSpan = header?.querySelector('.section-status');
+
+                    if (!header || !content) return;
+
+                    if (isExpanded) {
+                        header.classList.add('active');
+                        content.classList.add('active');
+                        if (statusSpan) {
+                            statusSpan.textContent = 'Expanded';
+                            statusSpan.className = 'section-status expanded';
+                        }
+                    } else {
+                        header.classList.remove('active');
+                        content.classList.remove('active');
+                        if (statusSpan) {
+                            statusSpan.textContent = 'Collapsed';
+                            statusSpan.className = 'section-status collapsed';
+                        }
+                    }
+                });
+            }
+
+            expandAllSections() {
+                Object.keys(this.collapsibleState).forEach(sectionId => {
+                    this.collapsibleState[sectionId] = true;
+                });
+                this.applyCollapsibleState();
+                this.saveCollapsibleState();
+                this.showFeedback('All sections expanded');
+            }
+
+            collapseAllSections() {
+                Object.keys(this.collapsibleState).forEach(sectionId => {
+                    this.collapsibleState[sectionId] = false;
+                });
+                this.applyCollapsibleState();
+                this.saveCollapsibleState();
+                this.showFeedback('All sections collapsed');
+            }
+        }
+
+        // Initialize Global WebGL Manager
+        const webglManager = new GlobalWebGLManager();
+
+        // WebGL toggle functionality
+        document.getElementById('webgl-toggle').addEventListener('click', function() {
+            const enabled = !webglManager.settings.enabled;
+            webglManager.settings.enabled = enabled;
+            webglManager.saveSettings();
+            webglManager.toggleWebGL(enabled);
+
+            const icon = this.querySelector('i');
+            icon.className = enabled ? 'fas fa-eye text-lg' : 'fas fa-eye-slash text-lg';
+            this.title = enabled ? 'Hide WebGL Background' : 'Show WebGL Background';
+        });
+
+        // Preview homepage functionality
+        function previewHomepage() {
+            window.open('index.html', '_blank');
+        }
+
+        // Save changes functionality
+        function saveChanges() {
+            // Show save confirmation
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fa-solid fa-check text-sm"></i><span>Saved!</span>';
+            button.classList.add('neon-border');
+
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('neon-border');
+            }, 2000);
+        }
+
+        // Quick action buttons
+        document.getElementById('edit-content-btn').addEventListener('click', function() {
+            document.getElementById('content-editor').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('webgl-settings-btn').addEventListener('click', function() {
+            document.getElementById('webgl-editor').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Dynamic Neon Highlight Word functionality
+        function updateNeonHighlightOptions() {
+            // Find the main title input (first text input in the hero section)
+            const titleInput = document.querySelector('input[type="text"]');
+            const neonSelect = document.getElementById('neon-highlight-select');
+
+            if (!titleInput || !neonSelect) return;
+
+            const title = titleInput.value.trim();
+            if (!title) return;
+
+            // Clear existing options except the first one
+            neonSelect.innerHTML = '<option value="">Select word to highlight</option>';
+
+            // Split title into words and create options
+            const words = title.split(/\s+/).filter(word => word.length > 0);
+            const phrases = [];
+
+            // Add individual words
+            words.forEach(word => {
+                const cleanWord = word.replace(/[^\w]/g, ''); // Remove punctuation
+                if (cleanWord.length > 0) {
+                    phrases.push({
+                        value: cleanWord,
+                        display: cleanWord,
+                        type: 'word'
+                    });
+                }
+            });
+
+            // Add two-word combinations
+            for (let i = 0; i < words.length - 1; i++) {
+                const phrase = words[i] + ' ' + words[i + 1];
+                const cleanPhrase = phrase.replace(/[^\w\s]/g, '');
+                phrases.push({
+                    value: cleanPhrase,
+                    display: cleanPhrase,
+                    type: 'phrase'
+                });
+            }
+
+            // Add three-word combinations if there are enough words
+            for (let i = 0; i < words.length - 2; i++) {
+                const phrase = words[i] + ' ' + words[i + 1] + ' ' + words[i + 2];
+                const cleanPhrase = phrase.replace(/[^\w\s]/g, '');
+                phrases.push({
+                    value: cleanPhrase,
+                    display: cleanPhrase,
+                    type: 'phrase'
+                });
+            }
+
+            // Sort by length (shorter first) and add to select
+            phrases.sort((a, b) => a.value.length - b.value.length);
+
+            phrases.forEach(phrase => {
+                const option = document.createElement('option');
+                option.value = phrase.value;
+                option.textContent = phrase.display + (phrase.type === 'phrase' ? ' (phrase)' : '');
+                neonSelect.appendChild(option);
+            });
+
+            console.log(`🌟 Updated neon highlight options: ${phrases.length} options available`);
+        }
+
+        // Hero section live preview with neon highlight update
+        const heroTitleInput = document.querySelector('input[type="text"]');
+        if (heroTitleInput) {
+            // Update options on page load
+            updateNeonHighlightOptions();
+
+            // Update options when title changes
+            heroTitleInput.addEventListener('input', function() {
+                updateNeonHighlightOptions();
+                console.log('Hero title updated:', this.value);
+            });
+
+            // Also update when user finishes typing (debounced)
+            let titleUpdateTimeout;
+            heroTitleInput.addEventListener('input', function() {
+                clearTimeout(titleUpdateTimeout);
+                titleUpdateTimeout = setTimeout(() => {
+                    updateNeonHighlightOptions();
+                }, 300);
+            });
+        }
+
+        // Neon highlight selection handler
+        const neonSelect = document.getElementById('neon-highlight-select');
+        if (neonSelect) {
+            neonSelect.addEventListener('change', function() {
+                const selectedWord = this.value;
+                if (selectedWord) {
+                    console.log('🌟 Neon highlight selected:', selectedWord);
+                    // Here you would apply the neon effect to the selected word/phrase
+                    // This could update a preview or save the setting
+                } else {
+                    console.log('🌟 Neon highlight cleared');
+                }
+            });
+        }
+
+        // Initialize drag and drop for sections (placeholder)
+        function initializeDragDrop() {
+            // Drag and drop functionality would be implemented here
+            console.log('Drag and drop initialized');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDragDrop();
+            console.log('SuperAdmin Dashboard initialized');
+        });
+
+        // WebGL settings controls
+        const webglControls = {
+            intensity: 75,
+            colorScheme: 'cyan-purple',
+            mouseInteraction: true,
+            touchResponsive: true
+        };
+
+        // Update WebGL settings
+        function updateWebGLSettings(setting, value) {
+            webglControls[setting] = value;
+            console.log('WebGL setting updated:', setting, value);
+            // Integration with WebGL script would go here
+        }
+    </script>
+
+    <!-- Smart Canvas Interaction Script -->
+    <script>
+        // Force canvas interaction after WebGL loads
+        setTimeout(() => {
+            const canvas = document.getElementById('webgl-canvas');
+            if (canvas) {
+                canvas.style.zIndex = '1';
+                canvas.style.pointerEvents = 'auto';
+                console.log('🔧 Canvas interaction forced after WebGL load');
+
+                // Smart event forwarding that respects text selection
+                let isDragging = false;
+                let forwardingEvent = false;
+                let isTextSelection = false;
+
+                // Function to check if element is text-selectable
+                function isTextSelectableElement(element) {
+                    const tagName = element.tagName.toLowerCase();
+                    const isInput = ['input', 'textarea', 'select'].includes(tagName);
+                    const isText = ['p', 'span', 'div', 'label', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tagName);
+                    const hasText = element.textContent && element.textContent.trim().length > 0;
+                    const isContentEditable = element.contentEditable === 'true';
+
+                    return isInput || isContentEditable || (isText && hasText);
+                }
+
+                // Function to check if we're starting a text selection
+                function isStartingTextSelection(e) {
+                    const element = e.target;
+
+                    // Always allow text selection in inputs and textareas
+                    if (['input', 'textarea'].includes(element.tagName.toLowerCase())) {
+                        return true;
+                    }
+
+                    // Check if clicking on selectable text
+                    if (isTextSelectableElement(element)) {
+                        return true;
+                    }
+
+                    // Check if clicking on interactive elements (buttons, etc.)
+                    if (element.classList.contains('interactive') ||
+                        element.closest('.interactive') ||
+                        ['button', 'select', 'a'].includes(element.tagName.toLowerCase())) {
+                        return false; // Don't treat as text selection, but also don't forward to canvas
+                    }
+
+                    return false;
+                }
+
+                document.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    isTextSelection = isStartingTextSelection(e);
+
+                    // Only forward to canvas if NOT starting text selection and NOT on interactive elements
+                    if (!forwardingEvent && e.target !== canvas && !isTextSelection &&
+                        !e.target.classList.contains('interactive') && !e.target.closest('.interactive')) {
+                        forwardingEvent = true;
+                        const canvasEvent = new MouseEvent('mousedown', {
+                            clientX: e.clientX,
+                            clientY: e.clientY,
+                            bubbles: true
+                        });
+                        canvas.dispatchEvent(canvasEvent);
+                        forwardingEvent = false;
+                    }
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (isDragging && !forwardingEvent && e.target !== canvas && !isTextSelection &&
+                        !e.target.classList.contains('interactive') && !e.target.closest('.interactive')) {
+                        forwardingEvent = true;
+                        const canvasEvent = new MouseEvent('mousemove', {
+                            clientX: e.clientX,
+                            clientY: e.clientY,
+                            bubbles: true
+                        });
+                        canvas.dispatchEvent(canvasEvent);
+                        forwardingEvent = false;
+                    }
+                });
+
+                document.addEventListener('mouseup', (e) => {
+                    isDragging = false;
+                    isTextSelection = false;
+
+                    if (!forwardingEvent && e.target !== canvas &&
+                        !e.target.classList.contains('interactive') && !e.target.closest('.interactive')) {
+                        forwardingEvent = true;
+                        const canvasEvent = new MouseEvent('mouseup', {
+                            clientX: e.clientX,
+                            clientY: e.clientY,
+                            bubbles: true
+                        });
+                        canvas.dispatchEvent(canvasEvent);
+                        forwardingEvent = false;
+                    }
+                });
+
+                console.log('🎯 Smart canvas interaction enabled - respects text selection');
+            }
+        }, 100);
+    </script>
+
+    </div> <!-- End content-layer -->
+
+</body>
+</html>
